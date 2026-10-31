@@ -1,102 +1,102 @@
 {
-  "last_updated": "2026-10-31T07:12:59",
+  "last_updated": "2026-10-31T16:01:56",
   "simulations": 1000,
   "results": [
     {
       "team": "MIL",
       "playoff_probability": 1.0,
       "win_wildcard": 0.0,
-      "win_ds": 0.698,
-      "win_cs": 0.501,
-      "win_ws": 0.346
+      "win_ds": 0.704,
+      "win_cs": 0.472,
+      "win_ws": 0.344
     },
     {
       "team": "TB",
       "playoff_probability": 1.0,
       "win_wildcard": 0.0,
-      "win_ds": 0.667,
-      "win_cs": 0.437,
-      "win_ws": 0.191
+      "win_ds": 0.646,
+      "win_cs": 0.406,
+      "win_ws": 0.18
     },
     {
       "team": "LAD",
       "playoff_probability": 1.0,
       "win_wildcard": 0.0,
-      "win_ds": 0.575,
-      "win_cs": 0.238,
-      "win_ws": 0.145
+      "win_ds": 0.584,
+      "win_cs": 0.241,
+      "win_ws": 0.149
     },
     {
       "team": "SD",
       "playoff_probability": 1.0,
-      "win_wildcard": 0.734,
-      "win_ds": 0.352,
-      "win_cs": 0.168,
-      "win_ws": 0.099
+      "win_wildcard": 0.746,
+      "win_ds": 0.356,
+      "win_cs": 0.204,
+      "win_ws": 0.112
     },
     {
       "team": "CLE",
       "playoff_probability": 1.0,
       "win_wildcard": 0.0,
-      "win_ds": 0.589,
-      "win_cs": 0.252,
-      "win_ws": 0.084
+      "win_ds": 0.585,
+      "win_cs": 0.251,
+      "win_ws": 0.078
     },
     {
       "team": "NYY",
       "playoff_probability": 1.0,
-      "win_wildcard": 0.632,
-      "win_ds": 0.319,
-      "win_cs": 0.17,
-      "win_ws": 0.066
-    },
-    {
-      "team": "BOS",
-      "playoff_probability": 1.0,
-      "win_wildcard": 0.368,
-      "win_ds": 0.133,
-      "win_cs": 0.065,
-      "win_ws": 0.02
+      "win_wildcard": 0.653,
+      "win_ds": 0.329,
+      "win_cs": 0.189,
+      "win_ws": 0.076
     },
     {
       "team": "ATL",
       "playoff_probability": 1.0,
-      "win_wildcard": 0.557,
+      "win_wildcard": 0.581,
       "win_ds": 0.208,
-      "win_cs": 0.047,
-      "win_ws": 0.017
+      "win_cs": 0.053,
+      "win_ws": 0.019
+    },
+    {
+      "team": "BOS",
+      "playoff_probability": 1.0,
+      "win_wildcard": 0.347,
+      "win_ds": 0.124,
+      "win_cs": 0.056,
+      "win_ws": 0.014
     },
     {
       "team": "PHI",
       "playoff_probability": 1.0,
-      "win_wildcard": 0.443,
-      "win_ds": 0.107,
-      "win_cs": 0.037,
-      "win_ws": 0.017
-    },
-    {
-      "team": "HOU",
-      "playoff_probability": 1.0,
-      "win_wildcard": 0.591,
-      "win_ds": 0.2,
-      "win_cs": 0.045,
-      "win_ws": 0.006
+      "win_wildcard": 0.419,
+      "win_ds": 0.094,
+      "win_cs": 0.019,
+      "win_ws": 0.009
     },
     {
       "team": "CWS",
       "playoff_probability": 1.0,
-      "win_wildcard": 0.409,
-      "win_ds": 0.092,
-      "win_cs": 0.031,
-      "win_ws": 0.006
+      "win_wildcard": 0.419,
+      "win_ds": 0.111,
+      "win_cs": 0.03,
+      "win_ws": 0.008
+    },
+    {
+      "team": "HOU",
+      "playoff_probability": 1.0,
+      "win_wildcard": 0.581,
+      "win_ds": 0.205,
+      "win_cs": 0.068,
+      "win_ws": 0.007
     },
     {
       "team": "CHC",
       "playoff_probability": 1.0,
-      "win_wildcard": 0.266,
-      "win_ds": 0.06,
-      "win_cs": 0.009,
-      "win_ws": 0.003
+      "win_wildcard": 0.254,
+      "win_ds": 0.054,
+      "win_cs": 0.011,
+      "win_ws": 0.004
     }
   ]
 }

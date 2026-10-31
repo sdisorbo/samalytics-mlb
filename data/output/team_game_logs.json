@@ -2428,12 +2428,12 @@
         "opponent": "STL",
         "home": true,
         "actual_runs": 4,
-        "team_rv": -1.312,
+        "team_rv": -2.384,
         "batters": [
           {
             "name": "Shea Langeliers",
-            "pa": 4,
-            "rv": 1.602
+            "pa": 3,
+            "rv": 0.53
           },
           {
             "name": "Nick Kurtz",
@@ -25528,7 +25528,7 @@
         "opponent": "STL",
         "home": true,
         "actual_runs": 4,
-        "team_rv": -1.296,
+        "team_rv": -1.271,
         "batters": [
           {
             "name": "Tim Tawa",
@@ -25562,8 +25562,8 @@
           },
           {
             "name": "Max Kepler",
-            "pa": 4,
-            "rv": -0.686
+            "pa": 3,
+            "rv": -0.661
           },
           {
             "name": "Nolan Arenado",
@@ -45123,7 +45123,7 @@
         "opponent": "TB",
         "home": true,
         "actual_runs": 10,
-        "team_rv": 5.261,
+        "team_rv": 4.869,
         "batters": [
           {
             "name": "Carlos Narváez",
@@ -45136,14 +45136,14 @@
             "rv": 1.886
           },
           {
-            "name": "Caleb Durbin",
-            "pa": 4,
-            "rv": 1.059
-          },
-          {
             "name": "Anthony Seigler",
             "pa": 2,
             "rv": 0.931
+          },
+          {
+            "name": "Caleb Durbin",
+            "pa": 3,
+            "rv": 0.667
           },
           {
             "name": "Ceddanne Rafaela",
@@ -51678,12 +51678,17 @@
         "opponent": "ATL",
         "home": false,
         "actual_runs": 2,
-        "team_rv": -3.948,
+        "team_rv": -3.731,
         "batters": [
           {
             "name": "Alex Bregman",
             "pa": 4,
             "rv": 0.617
+          },
+          {
+            "name": "Nico Hoerner",
+            "pa": 3,
+            "rv": 0.0
           },
           {
             "name": "Michael Busch",
@@ -51694,11 +51699,6 @@
             "name": "Matt Shaw",
             "pa": 1,
             "rv": -0.162
-          },
-          {
-            "name": "Nico Hoerner",
-            "pa": 4,
-            "rv": -0.217
           },
           {
             "name": "Ian Happ",
@@ -124913,7 +124913,7 @@
         "opponent": "SD",
         "home": true,
         "actual_runs": 7,
-        "team_rv": 0.389,
+        "team_rv": 0.603,
         "batters": [
           {
             "name": "Carter Jensen",
@@ -124922,8 +124922,8 @@
           },
           {
             "name": "Lane Thomas",
-            "pa": 3,
-            "rv": 1.037
+            "pa": 2,
+            "rv": 1.251
           },
           {
             "name": "Michael Massey",
@@ -134683,7 +134683,7 @@
         "opponent": "DET",
         "home": true,
         "actual_runs": 1,
-        "team_rv": -1.352,
+        "team_rv": -1.136,
         "batters": [
           {
             "name": "Vaughn Grissom",
@@ -134721,6 +134721,11 @@
             "rv": -0.27
           },
           {
+            "name": "Logan O'Hoppe",
+            "pa": 2,
+            "rv": -0.496
+          },
+          {
             "name": "Josh Lowe",
             "pa": 3,
             "rv": -0.557
@@ -134734,11 +134739,6 @@
             "name": "Jo Adell",
             "pa": 3,
             "rv": -0.695
-          },
-          {
-            "name": "Logan O'Hoppe",
-            "pa": 3,
-            "rv": -0.712
           }
         ]
       },
@@ -160973,7 +160973,7 @@
         "opponent": "SD",
         "home": true,
         "actual_runs": 6,
-        "team_rv": 3.162,
+        "team_rv": 3.379,
         "batters": [
           {
             "name": "Joey Ortiz",
@@ -161011,14 +161011,14 @@
             "rv": -0.332
           },
           {
+            "name": "Christian Yelich",
+            "pa": 2,
+            "rv": -0.416
+          },
+          {
             "name": "David Hamilton",
             "pa": 4,
             "rv": -0.537
-          },
-          {
-            "name": "Christian Yelich",
-            "pa": 3,
-            "rv": -0.633
           }
         ]
       },
@@ -164573,7 +164573,7 @@
         "opponent": "MIA",
         "home": true,
         "actual_runs": 2,
-        "team_rv": -0.332,
+        "team_rv": -0.64,
         "batters": [
           {
             "name": "Joey Ortiz",
@@ -164587,8 +164587,8 @@
           },
           {
             "name": "Christian Yelich",
-            "pa": 3,
-            "rv": 0.508
+            "pa": 4,
+            "rv": 0.2
           },
           {
             "name": "William Contreras",
@@ -176598,7 +176598,7 @@
         "opponent": "CWS",
         "home": true,
         "actual_runs": 4,
-        "team_rv": 1.001,
+        "team_rv": 1.446,
         "batters": [
           {
             "name": "Kody Clemens",
@@ -176616,6 +176616,11 @@
             "rv": 0.473
           },
           {
+            "name": "Luke Keaschall",
+            "pa": 3,
+            "rv": 0.412
+          },
+          {
             "name": "Brooks Lee",
             "pa": 3,
             "rv": 0.136
@@ -176624,11 +176629,6 @@
             "name": "Royce Lewis",
             "pa": 3,
             "rv": 0.041
-          },
-          {
-            "name": "Luke Keaschall",
-            "pa": 2,
-            "rv": -0.033
           },
           {
             "name": "Kaelen Culpepper",
@@ -190638,7 +190638,7 @@
         "opponent": "BAL",
         "home": false,
         "actual_runs": 6,
-        "team_rv": 0.14,
+        "team_rv": -0.344,
         "batters": [
           {
             "name": "Trent Grisham",
@@ -190647,8 +190647,8 @@
           },
           {
             "name": "Aaron Judge",
-            "pa": 5,
-            "rv": 1.077
+            "pa": 4,
+            "rv": 0.593
           },
           {
             "name": "Max Schuemann",
@@ -200313,7 +200313,7 @@
         "opponent": "BOS",
         "home": false,
         "actual_runs": 2,
-        "team_rv": -2.953,
+        "team_rv": -2.736,
         "batters": [
           {
             "name": "Kyle Schwarber",
@@ -200337,8 +200337,8 @@
           },
           {
             "name": "Brandon Marsh",
-            "pa": 3,
-            "rv": -0.712
+            "pa": 2,
+            "rv": -0.495
           },
           {
             "name": "Trea Turner",
@@ -209928,17 +209928,12 @@
         "opponent": "COL",
         "home": true,
         "actual_runs": 3,
-        "team_rv": -0.94,
+        "team_rv": -1.128,
         "batters": [
           {
             "name": "Nick Gonzales",
             "pa": 4,
             "rv": 0.975
-          },
-          {
-            "name": "Spencer Horwitz",
-            "pa": 4,
-            "rv": 0.789
           },
           {
             "name": "Oneil Cruz",
@@ -209949,6 +209944,11 @@
             "name": "Brandon Lowe",
             "pa": 4,
             "rv": 0.478
+          },
+          {
+            "name": "Spencer Horwitz",
+            "pa": 3,
+            "rv": 0.389
           },
           {
             "name": "Bryan Reynolds",
@@ -209962,8 +209962,8 @@
           },
           {
             "name": "Ryan O'Hearn",
-            "pa": 4,
-            "rv": -1.015
+            "pa": 3,
+            "rv": -0.803
           },
           {
             "name": "Marcell Ozuna",
@@ -213094,61 +213094,6 @@
       },
       {
         "date": "2026-07-11",
-        "game_pk": 823357,
-        "opponent": "MIL",
-        "home": true,
-        "actual_runs": 7,
-        "team_rv": 2.625,
-        "batters": [
-          {
-            "name": "Esmerlyn Valdez",
-            "pa": 4,
-            "rv": 3.759
-          },
-          {
-            "name": "Nick Gonzales",
-            "pa": 4,
-            "rv": 0.985
-          },
-          {
-            "name": "Henry Davis",
-            "pa": 4,
-            "rv": 0.731
-          },
-          {
-            "name": "Jake Mangum",
-            "pa": 4,
-            "rv": 0.424
-          },
-          {
-            "name": "Ryan O'Hearn",
-            "pa": 4,
-            "rv": -0.316
-          },
-          {
-            "name": "Brandon Lowe",
-            "pa": 5,
-            "rv": -0.372
-          },
-          {
-            "name": "Bryan Reynolds",
-            "pa": 4,
-            "rv": -0.398
-          },
-          {
-            "name": "Jared Triolo",
-            "pa": 4,
-            "rv": -1.038
-          },
-          {
-            "name": "Tyler Callihan",
-            "pa": 4,
-            "rv": -1.15
-          }
-        ]
-      },
-      {
-        "date": "2026-07-11",
         "game_pk": 823356,
         "opponent": "MIL",
         "home": true,
@@ -213199,6 +213144,61 @@
             "name": "Nick Gonzales",
             "pa": 4,
             "rv": -0.904
+          }
+        ]
+      },
+      {
+        "date": "2026-07-11",
+        "game_pk": 823357,
+        "opponent": "MIL",
+        "home": true,
+        "actual_runs": 7,
+        "team_rv": 2.625,
+        "batters": [
+          {
+            "name": "Esmerlyn Valdez",
+            "pa": 4,
+            "rv": 3.759
+          },
+          {
+            "name": "Nick Gonzales",
+            "pa": 4,
+            "rv": 0.985
+          },
+          {
+            "name": "Henry Davis",
+            "pa": 4,
+            "rv": 0.731
+          },
+          {
+            "name": "Jake Mangum",
+            "pa": 4,
+            "rv": 0.424
+          },
+          {
+            "name": "Ryan O'Hearn",
+            "pa": 4,
+            "rv": -0.316
+          },
+          {
+            "name": "Brandon Lowe",
+            "pa": 5,
+            "rv": -0.372
+          },
+          {
+            "name": "Bryan Reynolds",
+            "pa": 4,
+            "rv": -0.398
+          },
+          {
+            "name": "Jared Triolo",
+            "pa": 4,
+            "rv": -1.038
+          },
+          {
+            "name": "Tyler Callihan",
+            "pa": 4,
+            "rv": -1.15
           }
         ]
       },
@@ -258943,7 +258943,7 @@
         "opponent": "TOR",
         "home": false,
         "actual_runs": 7,
-        "team_rv": 2.444,
+        "team_rv": 2.669,
         "batters": [
           {
             "name": "Jonny DeLuca",
@@ -258961,14 +258961,14 @@
             "rv": 0.494
           },
           {
+            "name": "Ben Williamson",
+            "pa": 4,
+            "rv": 0.414
+          },
+          {
             "name": "Jonathan Aranda",
             "pa": 6,
             "rv": 0.391
-          },
-          {
-            "name": "Ben Williamson",
-            "pa": 5,
-            "rv": 0.189
           },
           {
             "name": "Cedric Mullins",
@@ -262148,7 +262148,7 @@
         "opponent": "BOS",
         "home": false,
         "actual_runs": 0,
-        "team_rv": -3.893,
+        "team_rv": -3.585,
         "batters": [
           {
             "name": "Taylor Walls",
@@ -262186,14 +262186,14 @@
             "rv": -0.657
           },
           {
+            "name": "Chandler Simpson",
+            "pa": 2,
+            "rv": -0.688
+          },
+          {
             "name": "Yandy Díaz",
             "pa": 3,
             "rv": -0.798
-          },
-          {
-            "name": "Chandler Simpson",
-            "pa": 3,
-            "rv": -0.996
           }
         ]
       },
@@ -268818,7 +268818,7 @@
         "opponent": "AZ",
         "home": true,
         "actual_runs": 7,
-        "team_rv": 3.949,
+        "team_rv": 2.877,
         "batters": [
           {
             "name": "Ezequiel Duran",
@@ -268841,11 +268841,6 @@
             "rv": 0.794
           },
           {
-            "name": "Joc Pederson",
-            "pa": 5,
-            "rv": 0.098
-          },
-          {
             "name": "Josh Jung",
             "pa": 4,
             "rv": -0.157
@@ -268864,6 +268859,11 @@
             "name": "Kyle Higashioka",
             "pa": 4,
             "rv": -0.922
+          },
+          {
+            "name": "Joc Pederson",
+            "pa": 4,
+            "rv": -0.974
           },
           {
             "name": "Evan Carter",
@@ -272248,7 +272248,7 @@
         "opponent": "ATL",
         "home": false,
         "actual_runs": 1,
-        "team_rv": -2.863,
+        "team_rv": -3.08,
         "batters": [
           {
             "name": "Brandon Nimmo",
@@ -272297,8 +272297,8 @@
           },
           {
             "name": "Josh Jung",
-            "pa": 3,
-            "rv": -0.683
+            "pa": 4,
+            "rv": -0.9
           },
           {
             "name": "Jake Burger",
@@ -282438,13 +282438,8 @@
         "opponent": "CWS",
         "home": true,
         "actual_runs": 4,
-        "team_rv": 3.427,
+        "team_rv": 0.975,
         "batters": [
-          {
-            "name": "George Springer",
-            "pa": 3,
-            "rv": 1.975
-          },
           {
             "name": "Ernie Clement",
             "pa": 4,
@@ -282484,6 +282479,11 @@
             "name": "Jonatan Clase",
             "pa": 1,
             "rv": -0.23
+          },
+          {
+            "name": "George Springer",
+            "pa": 2,
+            "rv": -0.477
           },
           {
             "name": "Daulton Varsho",
@@ -289113,17 +289113,12 @@
         "opponent": "CIN",
         "home": false,
         "actual_runs": 10,
-        "team_rv": 5.596,
+        "team_rv": 4.01,
         "batters": [
           {
             "name": "Luis García Jr.",
             "pa": 5,
             "rv": 2.693
-          },
-          {
-            "name": "Brady House",
-            "pa": 5,
-            "rv": 1.119
           },
           {
             "name": "Daylen Lile",
@@ -289159,6 +289154,11 @@
             "name": "José Tena",
             "pa": 5,
             "rv": -0.397
+          },
+          {
+            "name": "Brady House",
+            "pa": 4,
+            "rv": -0.467
           }
         ]
       },
