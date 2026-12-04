@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { Inter, Orbitron } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import Nav from '@/components/Nav'
+import PinMode from '@/components/PinMode'
+import { isAdmin } from '@/lib/adminAuth'
 import './globals.css'
 
 const inter = Inter({
@@ -26,7 +28,8 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const admin = await isAdmin()
   return (
     <html lang="en" className={`${inter.variable} ${orbitron.variable}`} suppressHydrationWarning>
       <head>
@@ -41,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body style={{ backgroundColor: 'var(--color-bg)', color: 'var(--color-text)' }}>
         <Nav />
+        {admin && <PinMode />}
         <main className="max-w-screen-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 overflow-x-hidden">{children}</main>
         <Analytics />
       </body>

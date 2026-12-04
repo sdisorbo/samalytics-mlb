@@ -200,3 +200,85 @@ table,
 [data-theme="dark"] .recharts-surface {
   background: var(--color-surface);
 }
+
+/* ── Admin / pinpoint mode ────────────────────────────────── */
+.admin-input {
+  width: 100%;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.admin-input:focus { border-color: var(--color-orange); }
+.admin-btn {
+  background: var(--color-orange);
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.admin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.admin-btn:hover:not(:disabled) { opacity: 0.85; }
+
+/* pin-switch: the crosshair button, fixed in the nav bar */
+.pin-switch {
+  position: fixed; top: 0; right: 92px; height: 48px; z-index: 60;
+  display: flex; align-items: center;
+  padding: 0 8px; color: var(--color-muted); cursor: pointer;
+  border-radius: 6px; background: transparent; border: none;
+  transition: background 0.15s, color 0.15s;
+}
+@media (min-width: 640px) { .pin-switch { right: 48px; } }
+.pin-switch:hover { background: var(--color-hover); color: var(--color-text); }
+.pin-switch[aria-pressed="true"] { background: var(--color-orange); color: #fff; }
+
+/* full-screen selection layer */
+.pin-select { position: fixed; inset: 0; z-index: 70; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pin-drag { position: fixed; border: 2px dashed var(--color-orange); background: rgba(61,64,91,.13); pointer-events: none; }
+.pin-hint { position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; text-align: center; background: var(--color-text); color: var(--color-bg); border-radius: 18px; opacity: .92; pointer-events: none; font-size: 13px; }
+
+/* the persistent box after selection */
+.pin-layer { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 45; pointer-events: none; }
+.pin-layer.fixed { position: fixed; z-index: 65; }
+.pin-origin { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.pin-box { position: absolute; border: 3px solid var(--color-orange); border-radius: 6px; background: rgba(61,64,91,.10); box-shadow: 0 0 0 2px var(--color-bg); }
+
+/* the type-your-change panel, docked above the keyboard */
+.pin-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 80; max-width: 640px; margin: 0 auto; padding: 10px; background: var(--color-surface); border: 1.5px solid var(--color-border); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.18); }
+.pin-panel textarea { display: block; width: 100%; resize: none; font-size: 16px; line-height: 1.35; color: var(--color-text); background: var(--color-bg); border: 1.5px solid var(--color-border); border-radius: 10px; padding: 8px 10px; font-family: var(--font-inter); }
+.pin-panel .pin-err { margin-top: 6px; color: var(--color-red); font-size: 13px; }
+.pin-actions { display: flex; gap: 8px; margin-top: 8px; }
+.pin-actions button { font-size: 14px; font-weight: 500; color: var(--color-muted); background: transparent; border: 1.5px solid var(--color-border); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.pin-actions button:hover { color: var(--color-text); border-color: var(--color-text); }
+.pin-actions .pin-go { margin-left: auto; background: var(--color-orange); color: #fff; border-color: transparent; }
+.pin-actions button:disabled { opacity: .5; cursor: default; }
+
+/* saved flash */
+.pin-saved { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; z-index: 80; padding: 10px 18px; background: var(--color-green); color: #fff; border-radius: 999px; white-space: nowrap; font-size: 14px; font-weight: 600; }
+
+@media (pointer: coarse) { .pin-esc { display: none; } }
+
+/* changes list */
+.chg-list { list-style: none; display: grid; gap: 16px; padding: 0; margin: 0; }
+.chg { display: grid; gap: 10px; padding: 16px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; }
+.chg-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
+.chg-top b { font-size: 14px; color: var(--color-text); }
+.chg-top select { margin-left: auto; font-size: 13px; color: var(--color-text); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 999px; padding: 4px 10px; }
+.chg-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; color: var(--color-text); }
+.chg-note { display: grid; gap: 6px; font-size: 13px; color: var(--color-muted); }
+.chg-note textarea { font-size: 14px; color: var(--color-text); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 8px; padding: 7px 10px; width: 100%; resize: vertical; font-family: var(--font-inter); }
+.chg-pin summary { cursor: pointer; font-size: 13px; color: var(--color-muted); }
+.chg-pin pre { margin-top: 8px; padding: 10px; background: var(--color-bg); border-radius: 8px; font-family: monospace; font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chg-actions { display: flex; align-items: center; gap: 14px; }
+.chg-actions button { font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 6px; cursor: pointer; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); }
+.chg-actions button:hover { border-color: var(--color-orange); }
+.chg-actions .chg-delete { margin-left: auto; color: var(--color-red); background: transparent; border-color: transparent; }
+.chg-actions .chg-delete:hover { border-color: var(--color-red); background: transparent; }

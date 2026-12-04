@@ -12,6 +12,7 @@ data/cache/
 # Next.js
 .next/
 node_modules/
+.env
 .env.local
 *.tsbuildinfo
 next-env.d.ts
