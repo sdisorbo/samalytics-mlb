@@ -72,8 +72,6 @@ function ArticleCard({
       href={href}
       className="group flex flex-col bg-surface border border-538-border rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden h-full"
     >
-      {/* Top colored border */}
-      <div className="h-1 w-full shrink-0" style={{ backgroundColor: categoryColor }} />
 
       <div className="flex flex-col flex-1 p-4 gap-3">
         {/* Category badge */}
@@ -150,7 +148,6 @@ function EloMoversWidget({ standings }: { standings: TeamStanding[] }) {
 
   return (
     <div className="bg-surface border border-538-border rounded-xl shadow-sm overflow-hidden h-full flex flex-col">
-      <div className="h-1 w-full shrink-0" style={{ backgroundColor: '#D97706' }} />
       <div className="p-4 flex flex-col flex-1">
         <div className="flex items-center justify-between mb-3">
           <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: '#D97706' }}>
