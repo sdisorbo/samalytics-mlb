@@ -2,8 +2,13 @@
 
 import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
 import { useState, useEffect } from 'react'
+import { CopyButton, Section, Toggle, shade, useNarrow } from './player/parts'
+import { teamLogoUrl } from '@/lib/teamColors'
 
-const BLUE = '#1467EB'
+// fixed hex for the copied image, which is always a white card
+const GOOD = '#1F5C3D'
+const BAD = '#6A3D9A'
+const INK = '#1F2937'
 const MLB_API = 'https://statsapi.mlb.com/api/v1'
 
 // ── Linear weights (runs above average per event, batter perspective) ─────────
@@ -115,6 +120,7 @@ const LOC_SPRAY: Record<string, number> = {
 interface ParsedGame {
   batters: BatterData[]
   pitchers: PitcherData[]
+  date?: string   // first pitch, ISO
 }
 
 async function fetchGameData(gamePk: number): Promise<ParsedGame> {
@@ -197,6 +203,7 @@ async function fetchGameData(gamePk: number): Promise<ParsedGame> {
   }
 
   return {
+    date: data.allPlays?.[0]?.about?.startTime,
     batters: Array.from(batterMap.values()),
     pitchers: Array.from(pitcherMap.values()),
   }
@@ -229,6 +236,7 @@ interface SprayExportOpts {
   homeTeamAbbr: string
   events: GameEvent[]
   rar: number
+  date?: string
 }
 
 // ── Baseball field SVG ────────────────────────────────────────────────────────
@@ -298,7 +306,7 @@ function wallPoints(abbr: string): [number, number][] {
 }
 
 async function exportSprayImage(opts: SprayExportOpts) {
-  const { playerId, playerName, perspective, teamAbbr, awayTeamAbbr, homeTeamAbbr, events, rar } = opts
+  const { playerId, playerName, perspective, teamAbbr, awayTeamAbbr, homeTeamAbbr, events, rar, date } = opts
 
   const SCALE = 2, W = 360, PAD = 16
   const IMG_SIZE = 48, HEADER_H = 84
@@ -312,7 +320,8 @@ async function exportSprayImage(opts: SprayExportOpts) {
   canvas.width = W * SCALE; canvas.height = H * SCALE
   const ctx = canvas.getContext('2d')!; ctx.scale(SCALE, SCALE)
 
-  ctx.fillStyle = '#0D1117'; ctx.fillRect(0, 0, W, H)
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H)
+  ctx.fillStyle = '#1F2937'; ctx.fillRect(0, 0, W, 4)
 
   const [headshotImg, teamLogoImg, siteLogoImg] = await Promise.all([
     loadHeadshot(playerId),
@@ -331,23 +340,23 @@ async function exportSprayImage(opts: SprayExportOpts) {
     ctx.arc(PAD + IMG_SIZE / 2, hY + IMG_SIZE / 2, IMG_SIZE / 2, 0, Math.PI * 2); ctx.clip()
     ctx.drawImage(headshotImg, dx, dy, dw, dh); ctx.restore()
   } else {
-    ctx.fillStyle = '#3D405B'; ctx.beginPath()
+    ctx.fillStyle = '#E5E7EB'; ctx.beginPath()
     ctx.arc(PAD + IMG_SIZE / 2, hY + IMG_SIZE / 2, IMG_SIZE / 2, 0, Math.PI * 2); ctx.fill()
   }
 
   // Text
   const textX = PAD + IMG_SIZE + 10
-  ctx.fillStyle = '#E6EDF3'; ctx.font = 'bold 14px sans-serif'
+  ctx.fillStyle = '#1F2937'; ctx.font = 'bold 14px sans-serif'
   ctx.textAlign = 'left'; ctx.textBaseline = 'top'
   ctx.fillText(playerName, textX, hY + 2)
 
   const gameStr = `${awayTeamAbbr} @ ${homeTeamAbbr}`
-  const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  ctx.fillStyle = '#9CA3AF'; ctx.font = '10px sans-serif'
-  ctx.fillText(`${gameStr} · ${dateStr}`, textX, hY + 20)
+  const dateStr = date ? new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''
+  ctx.fillStyle = '#6B7280'; ctx.font = '10px sans-serif'
+  ctx.fillText([gameStr, dateStr].filter(Boolean).join(' · '), textX, hY + 20)
 
   const rarStr = `${rar >= 0 ? '+' : ''}${rar.toFixed(2)} Runs Above Replacement`
-  ctx.fillStyle = rar >= 0 ? BLUE : '#ef4444'; ctx.font = 'bold 10px monospace'
+  ctx.fillStyle = rar >= 0 ? GOOD : BAD; ctx.font = 'bold 10px monospace'
   ctx.fillText(rarStr, textX, hY + 35)
 
   ctx.fillStyle = '#6B7280'; ctx.font = '9px sans-serif'
@@ -363,7 +372,7 @@ async function exportSprayImage(opts: SprayExportOpts) {
   const plateEvents = events.filter(e => OUTCOME_DIST[e.outcome] === 0)
 
   const wPts = wallPoints(homeTeamAbbr)
-  ctx.strokeStyle = `${BLUE}66`; ctx.lineWidth = 1.5
+  ctx.strokeStyle = `${INK}66`; ctx.lineWidth = 1.5
   ctx.beginPath()
   wPts.forEach(([tx, ty], i) => {
     if (i === 0) ctx.moveTo(ox + tx * fs, oy + ty * fs)
@@ -375,21 +384,21 @@ async function exportSprayImage(opts: SprayExportOpts) {
   ctx.beginPath(); ctx.moveTo(ox + 200 * fs, oy + 350 * fs); ctx.lineTo(ox + wPts[0][0] * fs, oy + wPts[0][1] * fs); ctx.stroke()
   ctx.beginPath(); ctx.moveTo(ox + 200 * fs, oy + 350 * fs); ctx.lineTo(ox + wPts[wPts.length - 1][0] * fs, oy + wPts[wPts.length - 1][1] * fs); ctx.stroke()
 
-  ctx.strokeStyle = `${BLUE}CC`; ctx.lineWidth = 1.5
+  ctx.strokeStyle = `${INK}CC`; ctx.lineWidth = 1.5
   ctx.beginPath()
   ctx.moveTo(ox + 200 * fs, oy + 350 * fs); ctx.lineTo(ox + 295 * fs, oy + 255 * fs)
   ctx.lineTo(ox + 200 * fs, oy + 160 * fs); ctx.lineTo(ox + 105 * fs, oy + 255 * fs)
   ctx.closePath(); ctx.stroke()
 
-  ctx.strokeStyle = `${BLUE}73`; ctx.lineWidth = 1
+  ctx.strokeStyle = `${INK}73`; ctx.lineWidth = 1
   ctx.beginPath(); ctx.arc(ox + 200 * fs, oy + 260 * fs, 7 * fs, 0, Math.PI * 2); ctx.stroke()
 
-  ctx.fillStyle = `${BLUE}4D`
+  ctx.fillStyle = `${INK}4D`
   for (const [bx, by] of [[295, 255], [200, 160], [105, 255]] as [number, number][]) {
     ctx.fillRect(ox + (bx - 4) * fs, oy + (by - 4) * fs, 8 * fs, 8 * fs)
   }
 
-  ctx.fillStyle = `${BLUE}73`
+  ctx.fillStyle = `${INK}73`
   ctx.beginPath()
   ctx.moveTo(ox + 200 * fs, oy + 353 * fs); ctx.lineTo(ox + 206 * fs, oy + 358 * fs)
   ctx.lineTo(ox + 204 * fs, oy + 365 * fs); ctx.lineTo(ox + 196 * fs, oy + 365 * fs)
@@ -399,9 +408,7 @@ async function exportSprayImage(opts: SprayExportOpts) {
     const [tx, ty] = hitEndpoint(e.sprayAngle, OUTCOME_DIST[e.outcome])
     const displayRv = perspective === 'pitcher' ? -e.rv : e.rv
     const isPos = displayRv >= 0
-    const color = e.outcome === 'HR'
-      ? (perspective === 'pitcher' ? '#ef4444' : BLUE)
-      : isPos ? '#3b82f6' : '#ef4444'
+    const color = isPos ? GOOD : BAD
     ctx.strokeStyle = color; ctx.lineWidth = e.outcome === 'HR' ? 2 : 1.5
     ctx.beginPath(); ctx.moveTo(ox + 200 * fs, oy + 350 * fs); ctx.lineTo(ox + tx * fs, oy + ty * fs); ctx.stroke()
     ctx.fillStyle = color; ctx.beginPath()
@@ -415,7 +422,7 @@ async function exportSprayImage(opts: SprayExportOpts) {
   for (let i = 0; i < plateEvents.length; i++) {
     const e = plateEvents[i]
     const displayRv = perspective === 'pitcher' ? -e.rv : e.rv
-    ctx.fillStyle = displayRv >= 0 ? BLUE : '#ef4444'
+    ctx.fillStyle = displayRv >= 0 ? GOOD : BAD
     ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'
     ctx.fillText(e.outcome, ox + (200 + (i - (plateEvents.length - 1) / 2) * 16) * fs, oy + 375 * fs)
   }
@@ -424,7 +431,7 @@ async function exportSprayImage(opts: SprayExportOpts) {
   const LOGO_H_F = 16
   const LOGO_W_F = Math.round(LOGO_H_F * 989 / 623)
   const footerY = PAD + HEADER_H + 8 + FH + 8
-  ctx.fillStyle = '#4B5563'; ctx.font = '8px sans-serif'
+  ctx.fillStyle = '#6B7280'; ctx.font = '8px sans-serif'
   ctx.textAlign = 'left'; ctx.textBaseline = 'top'
   ctx.fillText("Catcher's view · samalytics.com", PAD, footerY + 4)
   if (siteLogoImg) {
@@ -449,208 +456,111 @@ async function exportSprayImage(opts: SprayExportOpts) {
   })
 }
 
-function BaseballField({ events, name, animKey, perspective, homeTeamAbbr }: {
+const tone = (v: number) => `rgb(var(${v >= 0 ? '--high' : '--low'}))`
+const signed = (v: number, d = 2) => `${v >= 0 ? '+' : ''}${v.toFixed(d)}`
+
+function BaseballField({ events, perspective, homeTeamAbbr }: {
   events: GameEvent[]
-  name: string
-  animKey: number
   perspective: 'batter' | 'pitcher'
-  homeTeamAbbr?: string
+  homeTeamAbbr: string
 }) {
-  const hitEvents = events.filter(e => OUTCOME_DIST[e.outcome] > 0)
-  const plateEvents = events.filter(e => OUTCOME_DIST[e.outcome] === 0)
-  const wpts = wallPoints(homeTeamAbbr ?? '')
-  const [lfx, lfy] = wpts[0]
-  const [rfx, rfy] = wpts[wpts.length - 1]
-  const wallPath = wpts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')
+  const value = (e: GameEvent) => (perspective === 'pitcher' ? -e.rv : e.rv)
+  const hits = events.filter(e => OUTCOME_DIST[e.outcome] > 0)
+  const atPlate = new Map<Outcome, number>()
+  events.filter(e => OUTCOME_DIST[e.outcome] === 0).forEach(e => atPlate.set(e.outcome, (atPlate.get(e.outcome) ?? 0) + 1))
+  const wall = wallPoints(homeTeamAbbr)
+  const ends = [wall[0], wall[wall.length - 1]]
+  const ink = 'var(--color-text)'
 
   return (
-    <div className="flex flex-col items-center">
-      <div className="text-xs font-bold mb-1 truncate w-full text-center" style={{ color: BLUE }}>
-        {name}
-      </div>
-      <svg viewBox="0 0 400 385" style={{ width: '100%', maxWidth: 300, display: 'block' }}>
-        <path d={wallPath} fill="none" stroke={BLUE} strokeWidth="1.5" opacity="0.4" />
-        <line x1="200" y1="350" x2={lfx.toFixed(1)} y2={lfy.toFixed(1)} stroke={BLUE} strokeWidth="1.2" opacity="0.4" />
-        <line x1="200" y1="350" x2={rfx.toFixed(1)} y2={rfy.toFixed(1)} stroke={BLUE} strokeWidth="1.2" opacity="0.4" />
-        <polygon points="200,350 295,255 200,160 105,255"
-          fill="none" stroke={BLUE} strokeWidth="1.5" opacity="0.8" />
-        <circle cx="200" cy="260" r="7" fill="none" stroke={BLUE} strokeWidth="1" opacity="0.45" />
-        {[{ cx: 295, cy: 255 }, { cx: 200, cy: 160 }, { cx: 105, cy: 255 }].map(({ cx, cy }, i) => (
-          <rect key={i} x={cx - 4} y={cy - 4} width="8" height="8" fill={BLUE} opacity="0.3" rx="1" />
-        ))}
-        <polygon points="200,353 206,358 204,365 196,365 194,358" fill={BLUE} opacity="0.45" />
-
-        {hitEvents.map((e, i) => {
-          const [tx, ty] = hitEndpoint(e.sprayAngle, OUTCOME_DIST[e.outcome])
-          // For pitcher perspective, good = pitcher prevented runs (positive rv for pitcher = -rv for batter)
-          const displayRv = perspective === 'pitcher' ? -e.rv : e.rv
-          const isPos = displayRv >= 0
-          const color = e.outcome === 'HR'
-            ? (perspective === 'pitcher' ? '#ef4444' : BLUE)
-            : isPos ? '#3b82f6' : '#ef4444'
-          const pathLen = Math.hypot(tx - 200, ty - 350)
-          const delay = i * 0.18
+    <figure>
+      <svg viewBox="0 0 400 370" className="w-full block mx-auto" style={{ maxWidth: 340 }} role="img" aria-label="Where the balls in play went">
+        <path d={wall.map(([x, y], i) => `${i ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')} fill="none" stroke={ink} strokeWidth="2" />
+        {ends.map(([x, y]) => <line key={x} x1="200" y1="350" x2={x} y2={y} stroke="var(--color-border)" strokeWidth="1.2" />)}
+        <polygon points="200,350 295,255 200,160 105,255" fill="none" stroke="var(--color-muted)" strokeWidth="1.2" />
+        {hits.map(e => {
+          const [x, y] = hitEndpoint(e.sprayAngle, OUTCOME_DIST[e.outcome])
           return (
-            <g key={`${animKey}-${e.id}`}>
-              <path d={`M 200 350 L ${tx.toFixed(1)} ${ty.toFixed(1)}`}
-                fill="none" stroke={color}
-                strokeWidth={e.outcome === 'HR' ? 2 : 1.5} strokeLinecap="round"
-                style={{
-                  strokeDasharray: pathLen, strokeDashoffset: pathLen,
-                  animation: `gbDraw 0.45s ease ${delay}s forwards`,
-                }} />
-              <circle cx={tx} cy={ty} r={e.outcome === 'HR' ? 4 : 3} fill={color}
-                style={{ opacity: 0, animation: `gbFade 0.15s ease ${delay + 0.42}s forwards` }} />
-              <text
-                x={tx + (tx > 205 ? 7 : tx < 195 ? -7 : 0)}
-                y={ty + (ty < 200 ? -5 : 12)}
-                fontSize="9" fontWeight="bold" fill={color}
-                textAnchor={tx > 205 ? 'start' : tx < 195 ? 'end' : 'middle'}
-                style={{ opacity: 0, animation: `gbFade 0.2s ease ${delay + 0.42}s forwards` }}
-              >
-                {isPos ? '+' : ''}{displayRv.toFixed(2)}
-              </text>
+            <g key={e.id}>
+              <title>{`Inning ${e.inning}: ${e.description}`}</title>
+              <line x1="200" y1="350" x2={x} y2={y} stroke={tone(value(e))} strokeWidth={e.outcome === 'HR' ? 3 : 1.5} opacity={hits.length > 8 ? 0.55 : 0.9} />
+              <circle cx={x} cy={y} r={e.outcome === 'HR' ? 7 : 5} fill={tone(value(e))} stroke="var(--color-surface)" strokeWidth="1.5" />
+              {hits.length <= 8 && (
+                <text x={x} y={y - 10} textAnchor="middle" fontSize="12" fontWeight="700" fill={ink}>{e.outcome === 'OUT' ? signed(value(e)) : `${e.outcome} ${signed(value(e))}`}</text>
+              )}
             </g>
           )
         })}
-
-        {plateEvents.map((e, i) => {
-          const displayRv = perspective === 'pitcher' ? -e.rv : e.rv
-          const isPos = displayRv >= 0
-          return (
-            <text key={`${animKey}-plate-${e.id}`}
-              x={200 + (i - (plateEvents.length - 1) / 2) * 16}
-              y={382} fontSize="10" fontWeight="bold" textAnchor="middle"
-              fill={isPos ? BLUE : '#ef4444'}
-              style={{ opacity: 0, animation: `gbFade 0.2s ease ${hitEvents.length * 0.18 + 0.1}s forwards` }}
-            >
-              {e.outcome}
-            </text>
-          )
-        })}
       </svg>
-      <style>{`
-        @keyframes gbDraw { to { stroke-dashoffset: 0; } }
-        @keyframes gbFade { to { opacity: 1; } }
-      `}</style>
-    </div>
+      <figcaption className="text-[11px] text-538-muted text-center">
+        {atPlate.size > 0 && <span className="block font-mono text-538-text text-xs">Not in play: {[...atPlate].map(([o, n]) => `${n} ${o}`).join(', ')}</span>}
+        Green helped the {perspective}, purple hurt. Direction is measured; depth is set by the result.
+      </figcaption>
+    </figure>
   )
 }
 
-// ── Shared row component ──────────────────────────────────────────────────────
-
-const CHIP_COLOR: Record<Outcome, string> = {
-  HR: BLUE, '3B': '#7c3aed', '2B': '#2563eb', '1B': '#0ea5e9',
-  BB: '#16a34a', K: '#ef4444', OUT: '#64748b', E: '#f59e0b', SF: '#0284c7', DP: '#dc2626',
-}
-
-function PlayerRow({ name, rar, events, maxAbsRar, isSelected, perspective, onSelect }: {
-  name: string
-  rar: number
-  events: GameEvent[]
-  maxAbsRar: number
-  isSelected: boolean
-  perspective: 'batter' | 'pitcher'
-  onSelect: () => void
-}) {
-  const [expanded, setExpanded] = useState(false)
-  const barPct = maxAbsRar > 0 ? (Math.abs(rar) / maxAbsRar) * 100 : 0
-  const isPos = rar >= 0
+/** Running total of each lineup's run value, inning by inning. */
+function GameFlow({ batters, away, home }: { batters: BatterData[]; away: string; home: string }) {
+  const narrow = useNarrow()
+  const events = batters.flatMap(b => b.events.map(e => ({ ...e, isAway: b.isAway })))
+  if (!events.length) return null
+  const innings = Math.max(9, ...events.map(e => e.inning))
+  const series = [true, false].map(isAway => {
+    let total = 0
+    const points = [0]
+    const last = Math.max(0, ...events.filter(e => e.isAway === isAway).map(e => e.inning))
+    for (let i = 1; i <= last; i++) {
+      total += events.filter(e => e.isAway === isAway && e.inning === i).reduce((sum, e) => sum + e.rv, 0)
+      points.push(total)
+    }
+    return { name: isAway ? away : home, points, color: isAway ? 'var(--color-muted)' : 'var(--color-text)' }
+  })
+  const all = series.flatMap(t => t.points)
+  const lo = Math.floor(Math.min(0, ...all)) - 0.25
+  const hi = Math.ceil(Math.max(1, ...all)) + 0.25
+  const W = narrow ? 360 : 860, H = narrow ? 210 : 230, L = 30, R = 62, T = 10, B = 22
+  const x = (i: number) => L + (i / innings) * (W - L - R)
+  const y = (v: number) => T + ((hi - v) / (hi - lo)) * (H - T - B)
+  const ticks = Array.from({ length: Math.floor(hi) - Math.ceil(lo) + 1 }, (_, i) => Math.ceil(lo) + i).filter((t, _, a) => a.length <= 7 || t % 2 === 0)
+  const labels = series.map(t => y(t.points[t.points.length - 1]))
+  if (Math.abs(labels[0] - labels[1]) < 14) { const up = labels[0] < labels[1] ? 0 : 1; labels[up] -= 7; labels[1 - up] += 7 }
 
   return (
-    <div>
-      <div
-        className="flex items-center gap-2 px-3 py-2 cursor-pointer transition-colors"
-        style={{ backgroundColor: isSelected ? `${BLUE}14` : undefined }}
-        onClick={onSelect}
-      >
-        <div className="w-28 text-xs font-semibold text-538-text truncate">{name}</div>
-        <div className="flex-1 h-3 flex items-center">
-          <div className="h-1.5 rounded-full" style={{
-            width: `${barPct}%`, backgroundColor: isPos ? BLUE : '#ef4444', opacity: 0.75,
-          }} />
-        </div>
-        <div className="text-xs font-mono font-bold w-14 text-right"
-          style={{ color: isPos ? BLUE : '#ef4444' }}>
-          {isPos ? '+' : ''}{rar.toFixed(2)}
-        </div>
-        <button className="text-538-muted hover:text-538-text text-xs w-4 flex-shrink-0"
-          onClick={e => { e.stopPropagation(); setExpanded(v => !v) }}>
-          {expanded ? '▲' : '▼'}
-        </button>
-      </div>
-      {expanded && (
-        <div className="mx-3 mb-1 text-2xs" style={{ borderLeft: `2px solid ${BLUE}35` }}>
-          {events.map(ev => {
-            const displayRv = perspective === 'pitcher' ? -ev.rv : ev.rv
-            return (
-              <div key={ev.id} className="flex items-center gap-2 px-3 py-1 border-b border-538-border last:border-0">
-                <span className="font-bold font-mono rounded px-1 leading-4 flex-shrink-0 text-white"
-                  style={{ fontSize: '9px', backgroundColor: CHIP_COLOR[ev.outcome] ?? '#64748b' }}>
-                  {ev.outcome}
-                </span>
-                <span className="text-538-muted flex-1 truncate">
-                  Inn. {ev.inning} — {ev.description}
-                </span>
-                <span className="font-mono font-bold flex-shrink-0"
-                  style={{ color: displayRv >= 0 ? BLUE : '#ef4444' }}>
-                  {displayRv >= 0 ? '+' : ''}{displayRv.toFixed(2)}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ── Pitcher summary stats strip ───────────────────────────────────────────────
-
-function PitcherStats({ pitcher }: { pitcher: PitcherData }) {
-  const stats = [
-    { label: 'BF', value: pitcher.bf },
-    { label: 'K', value: pitcher.k },
-    { label: 'BB', value: pitcher.bb },
-    { label: 'HR', value: pitcher.hr },
-  ]
-  return (
-    <div className="flex gap-3 px-3 pb-1">
-      {stats.map(s => (
-        <span key={s.label} className="text-2xs text-538-muted">
-          {s.label} <span className="font-semibold text-538-text">{s.value}</span>
-        </span>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full block" role="img" aria-label={`Cumulative batting run value by inning, ${away} and ${home}`}>
+      {ticks.map(t => (
+        <g key={t}>
+          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke={t === 0 ? 'var(--color-text)' : 'var(--color-border)'} />
+          <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-muted)">{t > 0 ? `+${t}` : t}</text>
+        </g>
       ))}
-    </div>
+      {Array.from({ length: innings }, (_, i) => <text key={i} x={x(i + 1)} y={H - 6} textAnchor="middle" fontSize="11" fill="var(--color-muted)">{i + 1}</text>)}
+      {series.map((t, n) => (
+        <g key={t.name}>
+          <path d={t.points.map((v, i) => (i ? `H ${x(i)} V ${y(v)}` : `M ${x(0)} ${y(v)}`)).join(' ')} fill="none" stroke={t.color} strokeWidth="3" />
+          <text x={x(t.points.length - 1) + 6} y={labels[n] + 4} fontSize="12" fontWeight="700" fill={t.color}>{t.name} {signed(t.points[t.points.length - 1], 1)}</text>
+        </g>
+      ))}
+    </svg>
   )
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-type TabId = 'away' | 'home' | 'pitching'
+type TabId = 'awayBat' | 'homeBat' | 'awayPitch' | 'homePitch'
 
 export default function GameBreakdown({
-  gamePk,
-  awayTeamName,
-  homeTeamName,
-  awayTeamAbbr,
-  homeTeamAbbr,
-  awayScore,
-  homeScore,
-  gameStatus,
-  onClose,
+  gamePk, awayTeamName, homeTeamName, awayTeamAbbr, homeTeamAbbr, awayScore, homeScore, gameStatus, onClose,
 }: GameBreakdownProps) {
-  const [tab, setTab] = useState<TabId>('away')
-  const [pitchSide, setPitchSide] = useState<'away' | 'home'>('away')
+  const [tab, setTab] = useState<TabId>('awayBat')
   const [gameData, setGameData] = useState<ParsedGame | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
-  const [fieldKey, setFieldKey] = useState(0)
-  const [copying, setCopying] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const narrow = useNarrow()
 
   const isPreview = gameStatus === 'Preview'
+  const isLive = gameStatus === 'Live'
 
   useEffect(() => {
     if (isPreview) { setLoading(false); return }
@@ -660,261 +570,123 @@ export default function GameBreakdown({
       .catch(e => { setError(String(e)); setLoading(false) })
   }, [gamePk, isPreview])
 
-  // Reset selection on tab change
-  useEffect(() => { setSelectedId(null) }, [tab, pitchSide])
+  useEffect(() => { setSelectedId(null) }, [tab])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
-  const isLive = gameStatus === 'Live'
-  const isFinal = gameStatus === 'Final'
-
-  // Determine current list and perspective
-  const battersAway = (gameData?.batters ?? []).filter(b => b.isAway).sort((a, b) => b.rar - a.rar)
-  const battersHome = (gameData?.batters ?? []).filter(b => !b.isAway).sort((a, b) => b.rar - a.rar)
-  const pitchersAway = (gameData?.pitchers ?? []).filter(p => p.isAway).sort((a, b) => b.rar - a.rar)
-  const pitchersHome = (gameData?.pitchers ?? []).filter(p => !p.isAway).sort((a, b) => b.rar - a.rar)
-
-  const isBatting = tab !== 'pitching'
-  const currentBatters = tab === 'away' ? battersAway : battersHome
-  const currentPitchers = pitchSide === 'away' ? pitchersAway : pitchersHome
-  const currentList = isBatting ? currentBatters : currentPitchers
+  const isBatting = tab === 'awayBat' || tab === 'homeBat'
+  const isAwaySide = tab === 'awayBat' || tab === 'awayPitch'
   const perspective: 'batter' | 'pitcher' = isBatting ? 'batter' : 'pitcher'
+  const rows = (isBatting
+    ? (gameData?.batters ?? []).map(b => ({ id: b.batterId, name: b.name, isAway: b.isAway, events: b.events, rar: b.rar, line: `${b.events.length} PA` }))
+    : (gameData?.pitchers ?? []).map(p => ({ id: p.pitcherId, name: p.name, isAway: p.isAway, events: p.events, rar: p.rar, line: `${p.bf} BF · ${p.k} K · ${p.bb} BB · ${p.hr} HR` }))
+  ).filter(r => r.isAway === isAwaySide).sort((a, b) => b.rar - a.rar)
+  const max = Math.max(0.01, ...rows.map(r => Math.abs(r.rar)))
+  // wide screens always show someone; on phones a row opens only when tapped
+  const selected = rows.find(r => r.id === selectedId) ?? (narrow ? null : rows[0] ?? null)
 
-  const maxAbsRar = Math.max(...currentList.map(p => Math.abs(p.rar)), 0.01)
+  const best = [...(gameData?.batters ?? []), ...(gameData?.pitchers ?? [])].sort((a, b) => b.rar - a.rar)[0]
 
-  // Find selected entry for field panel
-  const selectedBatter = isBatting
-    ? currentBatters.find(b => b.batterId === selectedId) ?? null
-    : null
-  const selectedPitcher = !isBatting
-    ? currentPitchers.find(p => p.pitcherId === selectedId) ?? null
-    : null
-  const selectedEvents = selectedBatter?.events ?? selectedPitcher?.events ?? null
-  const selectedName = selectedBatter?.name ?? selectedPitcher?.name ?? null
-
-  function handleSelect(id: number) {
-    if (selectedId === id) { setSelectedId(null); return }
-    setSelectedId(id)
-    setFieldKey(k => k + 1)
-  }
-
-  async function handleCopy() {
-    if (copying || !selectedEvents || !selectedName) return
-    const playerId = selectedBatter?.batterId ?? selectedPitcher?.pitcherId
-    if (!playerId) return
-    const isAway = selectedBatter?.isAway ?? selectedPitcher?.isAway ?? true
-    const teamAbbr = isAway ? awayTeamAbbr : homeTeamAbbr
-    const rar = selectedBatter?.rar ?? selectedPitcher?.rar ?? 0
-    setCopying(true)
-    await exportSprayImage({
-      playerId, playerName: selectedName, perspective,
-      teamAbbr, awayTeamAbbr, homeTeamAbbr,
-      events: selectedEvents, rar,
-    })
-    setCopied(true); setCopying(false)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  const TABS: { id: TabId; label: string }[] = [
-    { id: 'away', label: `${awayTeamAbbr} Bat` },
-    { id: 'home', label: `${homeTeamAbbr} Bat` },
-    { id: 'pitching', label: 'Pitching' },
-  ]
+  const detail = selected && (
+    <div>
+      <div className="flex items-center justify-between gap-3 mb-2">
+        <h3 className="font-black text-lg text-538-text leading-tight">{selected.name}</h3>
+        <CopyButton key={selected.id} onCopy={() => exportSprayImage({
+          playerId: selected.id, playerName: selected.name, perspective,
+          teamAbbr: selected.isAway ? awayTeamAbbr : homeTeamAbbr, awayTeamAbbr, homeTeamAbbr,
+          events: selected.events, rar: selected.rar, date: gameData?.date,
+        })} />
+      </div>
+      <BaseballField events={selected.events} perspective={perspective} homeTeamAbbr={homeTeamAbbr} />
+      <ol className="mt-3 border-t border-538-border">
+        {selected.events.map(e => {
+          const v = perspective === 'pitcher' ? -e.rv : e.rv
+          return (
+            <li key={e.id} className="grid gap-2 items-baseline border-b border-538-border py-1.5 text-xs" style={{ gridTemplateColumns: '22px 34px minmax(0,1fr) 46px' }}>
+              <span className="font-mono text-538-muted">{e.inning}</span>
+              <span className="font-mono font-bold">{e.outcome}</span>
+              <span className="text-538-muted leading-snug">{e.description}</span>
+              <span className="font-mono text-right px-1" style={{ background: shade(v / 1.4) }}>{signed(v)}</span>
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
-      style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
-      onClick={onClose}
-    >
-      <div
-        className="bg-surface border border-538-border rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-7xl flex flex-col overflow-hidden"
-        style={{ maxHeight: '95dvh' }}
-        onClick={e => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-538-border flex-shrink-0">
-          {/* Drag handle — mobile only */}
-          <div className="absolute left-1/2 -translate-x-1/2 top-2 w-10 h-1 bg-538-border rounded-full sm:hidden" />
-          <div className="pt-1 sm:pt-0">
-            <div className="font-bold text-538-text text-sm">
-              {awayTeamName} <span className="font-normal text-538-muted">@</span> {homeTeamName}
-            </div>
-            <div className="text-2xs mt-0.5">
-              {(isLive || isFinal) && awayScore !== null ? (
-                <span style={{ color: isLive ? '#16a34a' : '#888' }}>
-                  {isFinal ? 'FINAL' : '● LIVE'}: {awayScore} – {homeScore}
-                  <span className="text-538-muted ml-2 hidden sm:inline">· Run values via linear weights</span>
-                </span>
-              ) : (
-                <span className="text-538-muted">Game not yet started</span>
-              )}
-            </div>
-          </div>
-          <button onClick={onClose}
-            className="text-538-muted hover:text-538-text text-base leading-none w-8 h-8 flex items-center justify-center rounded-full hover:bg-538-bg flex-shrink-0">
-            ✕
-          </button>
-        </div>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }} onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={`${awayTeamName} at ${homeTeamName} breakdown`}
+        className="bg-surface w-full sm:max-w-5xl overflow-y-auto shadow-2xl" style={{ maxHeight: '94dvh' }} onClick={e => e.stopPropagation()}>
 
-        {isPreview ? (
-          <div className="flex-1 flex items-center justify-center text-center text-538-muted text-sm p-8">
-            Game hasn't started yet. Check back once the game is Live or Final.
-          </div>
-        ) : loading ? (
-          <div className="flex-1 flex items-center justify-center text-538-muted text-sm py-16">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 border-2 rounded-full animate-spin"
-                style={{ borderColor: `${BLUE} transparent` }} />
-              Loading play-by-play…
-            </div>
-          </div>
-        ) : error ? (
-          <div className="flex-1 flex items-center justify-center text-center p-8">
+        <header className="sticky top-0 z-10 bg-surface px-4 sm:px-6 pt-3 pb-2 border-b-[3px]" style={{ borderColor: 'var(--color-text)' }}>
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="text-sm text-red-500 mb-2">Could not load game data</div>
-              <div className="text-2xs text-538-muted">{error}</div>
-            </div>
-          </div>
-        ) : (
-          // On mobile: single column, field below list when selected
-          // On desktop (sm+): side-by-side
-          <div className="flex flex-col sm:flex-row flex-1 overflow-hidden min-h-0">
-            {/* Player list */}
-            <div className="flex flex-col sm:flex-1 overflow-hidden sm:border-r border-538-border min-w-0">
-              {/* Main tabs */}
-              <div className="flex border-b border-538-border flex-shrink-0">
-                {TABS.map(t => (
-                  <button key={t.id} onClick={() => setTab(t.id)}
-                    className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide transition-colors"
-                    style={{
-                      color: tab === t.id ? BLUE : undefined,
-                      borderBottom: tab === t.id ? `2px solid ${BLUE}` : '2px solid transparent',
-                    }}>
-                    {t.label}
-                  </button>
+              <p className="caps">{isPreview ? 'Not started' : isLive ? 'Live' : 'Final'} · Game breakdown</p>
+              <div className="flex items-center gap-3 sm:gap-5 mt-1">
+                {([[awayTeamAbbr, awayScore, homeScore], [homeTeamAbbr, homeScore, awayScore]] as const).map(([abbr, score, other], i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    {i === 1 && <span className="text-538-muted mr-1 sm:mr-3">at</span>}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={teamLogoUrl(abbr)} alt="" width={34} height={34} className="object-contain" style={{ width: 34, height: 34 }} />
+                    <span className="text-xl font-black text-538-text">{abbr}</span>
+                    {!isPreview && score !== null && <span className={`text-3xl font-black tabular-nums ${score >= (other ?? 0) ? 'text-538-text' : 'text-538-muted'}`}>{score}</span>}
+                  </div>
                 ))}
               </div>
+            </div>
+            <button onClick={onClose} aria-label="Close" className="caps px-2.5 py-1 border border-538-border">Close ✕</button>
+          </div>
+        </header>
 
-              {/* Pitching sub-tabs */}
-              {tab === 'pitching' && (
-                <div className="flex border-b border-538-border bg-538-bg flex-shrink-0">
-                  {(['away', 'home'] as const).map(s => (
-                    <button key={s} onClick={() => setPitchSide(s)}
-                      className="flex-1 py-1.5 text-2xs font-semibold uppercase tracking-wider transition-colors"
-                      style={{ color: pitchSide === s ? BLUE : '#999' }}>
-                      {s === 'away' ? awayTeamAbbr : homeTeamAbbr}
-                    </button>
-                  ))}
-                </div>
-              )}
+        {isPreview ? (
+          <p className="text-center text-538-muted text-sm p-12">This game hasn&apos;t started. Check back once it is live or final.</p>
+        ) : loading ? (
+          <p className="text-center text-538-muted text-sm p-12">Loading play-by-play…</p>
+        ) : error ? (
+          <p className="text-center text-sm p-12">Could not load game data. <span className="text-538-muted">{error}</span></p>
+        ) : !gameData?.batters.length ? (
+          <p className="text-center text-538-muted text-sm p-12">{isLive ? 'Waiting for the first plate appearance…' : 'No play-by-play for this game.'}</p>
+        ) : (
+          <div className="px-4 sm:px-6 py-5 space-y-8">
+            <Section title="How the offense added up" sub={best ? `Best performance: ${best.name}, ${signed(best.rar)} runs above replacement.` : undefined}>
+              <GameFlow batters={gameData.batters} away={awayTeamAbbr} home={homeTeamAbbr} />
+              <p className="text-[11px] text-538-muted mt-1">Running total of batting run value from linear weights, by inning. It measures what hitters did, so it can differ from the score.</p>
+            </Section>
 
-              {/* Column headers */}
-              <div className="flex items-center gap-2 px-3 py-1.5 border-b border-538-border bg-538-bg flex-shrink-0">
-                <div className="w-28 text-2xs font-bold uppercase tracking-widest text-538-muted">
-                  {isBatting ? 'Batter' : 'Pitcher'}
-                </div>
-                <div className="flex-1 text-2xs font-bold uppercase tracking-widest text-538-muted">
-                  Run Value
-                </div>
-                <div className="w-14 text-right text-2xs font-bold uppercase tracking-widest text-538-muted">
-                  RAR
-                </div>
-                <div className="w-4" />
-              </div>
-
-              {/* Rows — scrollable */}
-              <div className="overflow-y-auto" style={{ maxHeight: selectedEvents ? '45dvh' : undefined, flex: selectedEvents ? 'none' : '1' }}>
-                {currentList.length === 0 ? (
-                  <div className="text-center text-538-muted text-xs py-8">
-                    {isLive ? 'Waiting for data…' : 'No data found.'}
-                  </div>
-                ) : isBatting ? (
-                  <>
-                    {currentBatters.map(b => (
-                      <PlayerRow
-                        key={b.batterId}
-                        name={b.name} rar={b.rar} events={b.events}
-                        maxAbsRar={maxAbsRar} isSelected={selectedId === b.batterId}
-                        perspective="batter"
-                        onSelect={() => handleSelect(b.batterId)}
-                      />
-                    ))}
-                  </>
-                ) : (
-                  <>
-                    {currentPitchers.map(p => (
-                      <div key={p.pitcherId}>
-                        <PlayerRow
-                          name={p.name} rar={p.rar} events={p.events}
-                          maxAbsRar={maxAbsRar} isSelected={selectedId === p.pitcherId}
-                          perspective="pitcher"
-                          onSelect={() => handleSelect(p.pitcherId)}
-                        />
-                        <PitcherStats pitcher={p} />
+            <Section title="Player by player" sub="Runs above replacement in this game. Select a player for every plate appearance."
+              right={<Toggle value={tab} onChange={setTab} options={[['awayBat', `${awayTeamAbbr} bats`], ['homeBat', `${homeTeamAbbr} bats`], ['awayPitch', `${awayTeamAbbr} arms`], ['homePitch', `${homeTeamAbbr} arms`]]} />}>
+              <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_340px] items-start">
+                <div>
+                  {rows.map(r => {
+                    const on = selected?.id === r.id
+                    const width = `${(Math.abs(r.rar) / max) * 50}%`
+                    return (
+                      <div key={r.id} className="border-b border-538-border">
+                        <button onClick={() => setSelectedId(narrow && on ? null : r.id)} aria-expanded={on}
+                          className="w-full grid items-center gap-2 py-1.5 px-1 text-left hover:bg-538-header"
+                          style={{ gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr) 52px', background: on ? 'var(--color-hover)' : undefined, boxShadow: on ? 'inset 3px 0 0 var(--color-text)' : undefined }}>
+                          <span className="min-w-0 pl-1">
+                            <span className="block text-sm font-semibold text-538-text truncate">{r.name}</span>
+                            <span className="block text-[11px] text-538-muted truncate">{r.line}</span>
+                          </span>
+                          <span className="relative h-4">
+                            <span className="absolute inset-y-[-6px] left-1/2 w-px" style={{ background: 'var(--color-text)' }} />
+                            <span className="absolute inset-y-0.5" style={{ width, background: tone(r.rar), ...(r.rar >= 0 ? { left: '50%' } : { right: '50%' }) }} />
+                          </span>
+                          <span className="font-mono text-sm text-right">{signed(r.rar)}</span>
+                        </button>
+                        {narrow && on && <div className="py-3">{detail}</div>}
                       </div>
-                    ))}
-                  </>
-                )}
-                <div className="px-3 py-2 text-2xs text-538-muted border-t border-538-border">
-                  {isBatting
-                    ? 'Batter RAR = Σ linear weights − replacement baseline · ▼ for events'
-                    : 'Pitcher RAR = runs prevented vs replacement · ▼ for batters faced'}
+                    )
+                  })}
                 </div>
+                {!narrow && <div>{detail}</div>}
               </div>
-
-              {/* Mobile field — inline below list when player selected */}
-              {selectedEvents && selectedName && (
-                <div className="sm:hidden border-t border-538-border overflow-y-auto flex-1 flex flex-col items-center py-2">
-                  <div className="w-full flex justify-end px-3 pb-1">
-                    <button
-                      onClick={handleCopy}
-                      className={`text-[11px] font-semibold px-2.5 py-1 rounded border transition-colors ${copied ? 'border-emerald-500 text-emerald-500' : 'border-538-border text-538-muted hover:text-538-text hover:border-538-text'}`}
-                    >
-                      {copied ? '✓ Copied' : copying ? '…' : '⎘ Copy'}
-                    </button>
-                  </div>
-                  <BaseballField
-                    events={selectedEvents}
-                    name={selectedName}
-                    animKey={fieldKey}
-                    perspective={perspective}
-                    homeTeamAbbr={homeTeamAbbr}
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Desktop field panel — right side, always visible */}
-            <div className="hidden sm:flex w-96 flex-shrink-0 flex-col items-center justify-center p-4 overflow-hidden">
-              {selectedEvents && selectedName ? (
-                <div className="w-full flex flex-col items-center">
-                  <div className="w-full flex justify-end mb-2">
-                    <button
-                      onClick={handleCopy}
-                      className={`text-[11px] font-semibold px-2.5 py-1 rounded border transition-colors ${copied ? 'border-emerald-500 text-emerald-500' : 'border-538-border text-538-muted hover:text-538-text hover:border-538-text'}`}
-                    >
-                      {copied ? '✓ Copied' : copying ? '…' : '⎘ Copy'}
-                    </button>
-                  </div>
-                  <BaseballField
-                    events={selectedEvents}
-                    name={selectedName}
-                    animKey={fieldKey}
-                    perspective={perspective}
-                    homeTeamAbbr={homeTeamAbbr}
-                  />
-                </div>
-              ) : (
-                <div className="flex flex-col items-center text-center text-538-muted text-xs gap-3 opacity-35">
-                  <svg viewBox="0 0 80 76" style={{ width: 64, height: 60 }}>
-                    <polygon points="40,68 58,50 40,32 22,50" fill="none" stroke="currentColor" strokeWidth="2" />
-                    <path d="M 8 20 Q 40 4 72 20" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                    <line x1="40" y1="68" x2="8" y2="20" stroke="currentColor" strokeWidth="1.5" />
-                    <line x1="40" y1="68" x2="72" y2="20" stroke="currentColor" strokeWidth="1.5" />
-                  </svg>
-                  <span>Select a player<br/>to view field</span>
-                </div>
-              )}
-            </div>
+            </Section>
           </div>
         )}
       </div>
