@@ -6,7 +6,8 @@
 :root {
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --heat: 61, 64, 91;
+  --low: 106, 61, 154;
+  --high: 31, 92, 61;
   --color-bg:       #FFFFFF;
   --color-surface:  #FFFFFF;
   --color-border:   #CFCFCF;
@@ -32,7 +33,8 @@
   --color-green:    #4ADE80;
   --color-red:      #EF7070;
   --color-hover:    #1C2230;
-  --heat: 130, 70, 110;
+  --low: 139, 104, 176;
+  --high: 107, 141, 120;
 }
 
 * {

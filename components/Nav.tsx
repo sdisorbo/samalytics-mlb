@@ -77,8 +77,9 @@ export default function Nav() {
     <header className="sticky top-0 z-50" style={{ backgroundColor: 'var(--color-surface)', borderBottom: '2px solid var(--color-text)' }}>
       <div className="max-w-screen-xl mx-auto px-4">
         <div className="flex items-center gap-2 h-14">
-          <Link href="/" className="shrink-0 text-xl sm:text-[29px] font-black leading-none" style={{ letterSpacing: '-1.2px' }} onClick={() => setMobileOpen(false)}>
-            Samalytics<span className="font-normal text-538-muted"> | </span><span className="font-bold text-538-orange">MLB</span>
+          <Link href="/" className="shrink-0 flex items-center gap-2 text-xl sm:text-[29px] font-black leading-none" style={{ letterSpacing: '-1.2px' }} onClick={() => setMobileOpen(false)}>
+            <img src="/logo-mark.svg" alt="" width={28} height={28} className="w-6 h-6 sm:w-7 sm:h-7" />
+            <span>Samalytics<span className="font-normal text-538-muted"> | </span><span className="font-bold text-538-orange">MLB</span></span>
           </Link>
           <div className="flex items-center gap-1 ml-auto">
             <div id="pin-slot" />

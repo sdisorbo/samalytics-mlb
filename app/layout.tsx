@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: 'Samalytics | MLB Engine',
   description: 'ELO ratings, playoff odds, and predictions for every MLB team.',
   icons: {
-    icon: [{ url: '/favicon.png', sizes: '64x64', type: 'image/png' }],
+    icon: [{ url: '/logo-mark.svg', type: 'image/svg+xml' }, { url: '/favicon.png', sizes: '64x64', type: 'image/png' }],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 }

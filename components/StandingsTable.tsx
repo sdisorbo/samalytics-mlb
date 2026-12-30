@@ -28,20 +28,17 @@ function pct(n: number) {
   return `${rounded}%`
 }
 
-// ── Heat shading: one hue, darker is higher ──────────────────────────────────
-
-function heat(share: number): { backgroundColor?: string; color?: string } {
-  if (share <= 0) return {}
-  const a = Math.min(share, 1) * 0.75
-  return { backgroundColor: `rgba(var(--heat), ${a})`, ...(a > 0.45 && { color: '#fff' }) }
-}
+// ── Heat shading: green above the column average, purple below ────────────────
 
 function probBarColor(p: number): string {
-  return `rgba(var(--heat), ${0.25 + 0.75 * p})`
+  return `rgba(var(${p >= 0.5 ? '--high' : '--low'}), ${0.45 + 1.1 * Math.abs(p - 0.5)})`
 }
 
-function winStageStyleSmooth(value: number, _median: number, max: number) {
-  return heat(max ? value / max : 0)
+function winStageStyleSmooth(value: number, median: number, max: number) {
+  const above = value >= median
+  const span = above ? max - median : median
+  const t = span ? Math.min(Math.abs(value - median) / span, 1) : 0
+  return { backgroundColor: `rgba(var(${above ? '--high' : '--low'}), ${(t * 0.42 + 0.03).toFixed(2)})` }
 }
 
 function EloChange({ val }: { val: number }) {
@@ -220,11 +217,10 @@ export default function StandingsTable({ standings, teamWar = {} }: Props) {
 
   // Compute median and max for smooth color scaling
   const colStats = useMemo(() => {
+    // midpoint is the average: with most teams out, the median is 0% and nothing would read as low
     function medianAndMax(vals: number[]) {
-      const sorted = [...vals].sort((a, b) => a - b)
-      const mid = Math.floor(sorted.length / 2)
-      const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
-      return { median, max: sorted[sorted.length - 1] }
+      const mean = vals.reduce((sum, v) => sum + v, 0) / (vals.length || 1)
+      return { median: mean, max: Math.max(...vals) }
     }
     return {
       ds: medianAndMax(enriched.map(s => s.win_ds)),

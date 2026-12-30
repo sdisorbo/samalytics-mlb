@@ -21,8 +21,8 @@ const STATS: { key: keyof Player; label: string; pctKey: keyof Player; higherBet
 
 // ── Color helpers ──────────────────────────────────────────────────────────────
 
-const TURQ_SCALE = ['#CFE8E8', '#8EC6C8', '#5BAEB3', '#3C999E']
-const PINK_SCALE_REV = ['#9B405A', '#C96E85', '#E5A8B5', '#F3D6DB']  // dark→light
+const TURQ_SCALE = ['#CFDCD3','#A3BCAD','#6B8D78','#3F7558']
+const PINK_SCALE_REV = ['#6A3D9A', '#8B68B0', '#B8A0D0', '#E4DAEF']  // dark→light
 
 function lerpHex(a: string, b: string, t: number): string {
   const na = parseInt(a.slice(1), 16)
@@ -115,8 +115,8 @@ interface BatterZoneData {
 
 type StatKey = 'avg' | 'obp' | 'slg' | 'ops' | 'zone_pct' | 'avg_rv'
 
-const TEAL = '#3C999E'
-const PINK = '#9B405A'
+const TEAL = '#3F7558'
+const PINK = '#6A3D9A'
 const EMPTY_CELL = '#374151'
 
 const CELL_W = 36

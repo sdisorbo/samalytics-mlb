@@ -58,11 +58,11 @@ function multiStop(stops: string[], t: number): string {
   const lo = Math.floor(seg)
   return lerpHex(stops[lo], stops[lo + 1], seg - lo)
 }
-const TEAL = ['#CFE8E8','#8EC6C8','#5BAEB3','#3C999E']
-const PINK = ['#F3D6DB','#E5A8B5','#C96E85','#9B405A']
+const TEAL = ['#7FA08C','#6B8D78','#54866A','#3F7558']
+const PINK = ['#9D7FC0','#8B68B0','#7E57A8','#7448A0']
 
 function warColor(value: number, min: number, max: number): string {
-  if (max === min) return '#F3D6DB'
+  if (max === min) return '#9D7FC0'
   const t = Math.max(0, Math.min(1, (value - min) / (max - min)))
   return t >= 0.5
     ? multiStop(TEAL, (t - 0.5) * 2)
