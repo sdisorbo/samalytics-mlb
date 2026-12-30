@@ -1,0 +1,110 @@
+{
+ "date": "2026-12-30",
+ "category": "Moves",
+ "title": "Skubal got $450 million. Then baseball shut its doors.",
+ "dek": "The biggest moves made before the December 2 lockout, and what is frozen now.",
+ "cover": {
+  "playerId": 669373,
+  "alt": "Tarik Skubal"
+ },
+ "blocks": [
+  {
+   "type": "p",
+   "text": "Owners locked out the players at 12:01 a.m. on December 2. Major league signings and trades have stopped until there is a new labor deal. Clubs can still sign minor league contracts, so recent signings are mostly depth arms with spring training invitations."
+  },
+  {
+   "type": "p",
+   "text": "Several teams moved early. The largest deal is Tarik Skubal to the Mets: nine years and $450 million, with no opt-outs, a full no-trade clause and $30 million deferred."
+  },
+  {
+   "type": "chart",
+   "chart": {
+    "kind": "bars",
+    "title": "Skubal is in a class of his own",
+    "subtitle": "Guaranteed money on five pre-lockout free agent deals",
+    "prefix": "$",
+    "suffix": "M",
+    "decimals": 0,
+    "items": [
+     {
+      "label": "Tarik Skubal",
+      "detail": "Mets · 9 years",
+      "value": 450,
+      "highlight": true
+     },
+     {
+      "label": "Seiya Suzuki",
+      "detail": "Padres · 5 years",
+      "value": 110,
+      "highlight": false
+     },
+     {
+      "label": "Michael Soroka",
+      "detail": "Brewers · 1 year",
+      "value": 16.5,
+      "highlight": false
+     },
+     {
+      "label": "Gleyber Torres",
+      "detail": "Phillies · 1 year",
+      "value": 12,
+      "highlight": false
+     },
+     {
+      "label": "Nick Pivetta",
+      "detail": "Nationals · 1 year",
+      "value": 10,
+      "highlight": false
+     }
+    ],
+    "note": "Not a full list of the offseason. Pivetta can earn more through incentives."
+   }
+  },
+  {
+   "type": "h",
+   "text": "The Padres were busy"
+  },
+  {
+   "type": "p",
+   "text": "San Diego signed Seiya Suzuki for five years and $110 million on December 1. The same day it traded three players to Boston for outfielder Jarren Duran, and reported other signings including Michael King and Bryan Abreu."
+  },
+  {
+   "type": "h",
+   "text": "What the fight is about"
+  },
+  {
+   "type": "p",
+   "text": "The main issue is a salary cap. Owners want one and the players have opposed it for decades. The owners' November proposal would start in 2028 with a cap of $258.2 million and a floor of $180.2 million."
+  },
+  {
+   "type": "p",
+   "text": "Until the two sides settle, the free agents who did not sign have to wait. That group includes Brandon Lowe, Randy Arozarena, Ian Happ and Zac Gallen."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Wikipedia: 2026 Major League Baseball lockout",
+   "url": "https://en.wikipedia.org/wiki/2026_Major_League_Baseball_lockout"
+  },
+  {
+   "label": "MLB Trade Rumors: Mets to sign Tarik Skubal",
+   "url": "https://www.mlbtraderumors.com/2026/11/mets-to-sign-tarik-skubal.html"
+  },
+  {
+   "label": "MLB Trade Rumors: Padres to sign Seiya Suzuki",
+   "url": "https://www.mlbtraderumors.com/2026/12/padres-to-sign-seiya-suzuki.html"
+  },
+  {
+   "label": "MLB Trade Rumors: Nationals to sign Nick Pivetta (also reports the Soroka deal)",
+   "url": "https://www.mlbtraderumors.com/2026/12/nationals-to-sign-nick-pivetta.html"
+  },
+  {
+   "label": "MLB Trade Rumors: Padres to acquire Jarren Duran",
+   "url": "https://www.mlbtraderumors.com/2026/12/padres-to-acquire-jarren-duran.html"
+  },
+  {
+   "label": "MLB Trade Rumors: 2026-27 free agent list",
+   "url": "https://www.mlbtraderumors.com/2025/08/2026-27-mlb-free-agents.html"
+  }
+ ]
+}

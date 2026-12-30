@@ -1,0 +1,102 @@
+{
+ "date": "2026-12-30",
+ "category": "Procurement",
+ "title": "What did each new deal pay for a win?",
+ "dek": "Suzuki looks like the bargain of the early market. Skubal costs the most per win, and that may still be fine.",
+ "cover": {
+  "playerId": 673548,
+  "alt": "Seiya Suzuki"
+ },
+ "blocks": [
+  {
+   "type": "p",
+   "text": "A simple way to compare contracts is to divide the yearly pay by what the player just produced. We used average annual value and each player's 2026 wins above replacement, or WAR."
+  },
+  {
+   "type": "chart",
+   "chart": {
+    "kind": "bars",
+    "title": "Dollars per 2026 win",
+    "subtitle": "Average annual value divided by 2026 WAR. Lower is cheaper.",
+    "prefix": "$",
+    "suffix": "M",
+    "decimals": 1,
+    "items": [
+     {
+      "label": "Seiya Suzuki",
+      "detail": "Padres · $22.0M a year · 5.1 WAR",
+      "value": 4.296875,
+      "highlight": true
+     },
+     {
+      "label": "Gleyber Torres",
+      "detail": "Phillies · $12.0M a year · 2.0 WAR",
+      "value": 5.9405940594059405,
+      "highlight": false
+     },
+     {
+      "label": "Michael Soroka",
+      "detail": "Brewers · $16.5M a year · 2.2 WAR",
+      "value": 7.46606334841629,
+      "highlight": false
+     },
+     {
+      "label": "Nick Pivetta",
+      "detail": "Nationals · $10.0M a year · 1.0 WAR",
+      "value": 9.803921568627452,
+      "highlight": false
+     },
+     {
+      "label": "Tarik Skubal",
+      "detail": "Mets · $50.0M a year · 4.6 WAR",
+      "value": 10.869565217391305,
+      "highlight": false
+     }
+    ],
+    "note": "Ignores deferred money, incentives, age and injuries."
+   }
+  },
+  {
+   "type": "p",
+   "text": "Suzuki comes out ahead at about $4.3 million per win. His 5.1 WAR was the best of this group, and the Padres are paying $22 million a year on average."
+  },
+  {
+   "type": "p",
+   "text": "Skubal is the most expensive per win. But the Mets are not only buying last season. They are paying for a top starter over many years."
+  },
+  {
+   "type": "h",
+   "text": "The catch"
+  },
+  {
+   "type": "p",
+   "text": "This measure looks backward. A club should care about the wins still to come, and those usually fall as a player ages. A one-year deal such as Torres's or Pivetta's limits that risk. A nine-year deal takes all of it on."
+  },
+  {
+   "type": "p",
+   "text": "For projections that include age, see the Contracts tab."
+  }
+ ],
+ "sources": [
+  {
+   "label": "MLB Trade Rumors: Mets to sign Tarik Skubal",
+   "url": "https://www.mlbtraderumors.com/2026/11/mets-to-sign-tarik-skubal.html"
+  },
+  {
+   "label": "MLB Trade Rumors: Padres to sign Seiya Suzuki",
+   "url": "https://www.mlbtraderumors.com/2026/12/padres-to-sign-seiya-suzuki.html"
+  },
+  {
+   "label": "MLB Trade Rumors: Phillies to sign Gleyber Torres",
+   "url": "https://www.mlbtraderumors.com/2026/12/phillies-to-sign-gleyber-torres.html"
+  },
+  {
+   "label": "MLB Trade Rumors: Nationals to sign Nick Pivetta (also reports the Soroka deal)",
+   "url": "https://www.mlbtraderumors.com/2026/12/nationals-to-sign-nick-pivetta.html"
+  },
+  {
+   "label": "Samalytics player WAR table",
+   "url": "https://samalytics-mlb.vercel.app/war"
+  }
+ ]
+}

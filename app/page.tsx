@@ -1,23 +1,10 @@
 import Link from 'next/link'
-import { getStandings, getPitchers, getPlayers } from '@/lib/data'
-import {
-  getTeamPitchingStats,
-  getTeamBattingStats,
-  pitchingHeadline,
-  pitchingBlurb,
-  battingHeadline,
-  battingBlurb,
-} from '@/lib/articleUtils'
+import { getStandings } from '@/lib/data'
+import ArticleCard from '@/components/articles/ArticleCard'
+import { getArticles } from '@/lib/articles'
 import type { TeamStanding } from '@/lib/types'
 import CloseGamesWidget from '@/components/home/CloseGamesWidget'
 import PitcherSpotlight from '@/components/PitcherSpotlight'
-
-// All 30 MLB team abbreviations in a stable order
-const MLB_ABBRS = [
-  'ARI', 'ATL', 'BAL', 'BOS', 'CHC', 'CWS', 'CIN', 'CLE', 'COL', 'DET',
-  'HOU', 'KC',  'LAA', 'LAD', 'MIA', 'MIL', 'MIN', 'NYM', 'NYY', 'OAK',
-  'PHI', 'PIT', 'SD',  'SEA', 'SF',  'STL', 'TB',  'TEX', 'TOR', 'WSH',
-]
 
 const ESPN_ABBR: Record<string, string> = { AZ: 'ari', ARI: 'ari' }
 
@@ -25,69 +12,6 @@ function logoUrl(abbr: string): string {
   const key = abbr.toUpperCase()
   const slug = ESPN_ABBR[key] ?? abbr.toLowerCase()
   return `https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`
-}
-
-function formatDate(): string {
-  return new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
-
-function shortDate(): string {
-  return new Date().toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
-
-// ── Article Card ─────────────────────────────────────────────────────────────
-
-interface ArticleCardProps {
-  category: string
-  teamAbbr: string
-  teamName: string
-  headline: string
-  blurb: string
-  href: string
-  percentiles: [string, number][]
-}
-
-function ArticleCard({
-  category,
-  teamAbbr,
-  teamName,
-  headline,
-  blurb,
-  href,
-  percentiles,
-}: ArticleCardProps) {
-  return (
-    <Link href={href} className="group rule-col">
-      <span className="caps">{category}</span>
-      <div className="flex items-center gap-2 mt-2">
-        <img src={logoUrl(teamAbbr)} alt={teamAbbr} width={24} height={24} className="object-contain" />
-        <span className="font-bold text-sm">{teamName}</span>
-      </div>
-      <h2 className="font-bold text-[19px] leading-tight mt-2 mb-2 group-hover:underline">{headline}</h2>
-      <p className="text-sm text-538-muted mb-3">{blurb}</p>
-      <span className="caps">League percentile</span>
-      {percentiles.map(([label, value]) => (
-        <div key={label} className="grid grid-cols-[1fr_40px_45%] gap-2 items-center h-[30px] border-b border-538-border text-sm">
-          <span>{label}</span>
-          <span className="font-mono text-right">{value}</span>
-          <span className="relative h-full">
-            <span className="absolute inset-y-0 left-1/2 w-px bg-538-text" />
-            <span className="absolute top-[9px] w-[11px] h-[11px] rounded-full -translate-x-1/2" style={{ left: `${value}%`, backgroundColor: 'var(--color-accent)' }} />
-          </span>
-        </div>
-      ))}
-      <span className="caps mt-auto pt-3 !text-538-orange">Read analysis &rarr;</span>
-    </Link>
-  )
 }
 
 // ── ELO Movers Widget ────────────────────────────────────────────────────────
@@ -147,106 +71,48 @@ function EloMoversWidget({ standings }: { standings: TeamStanding[] }) {
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function HomePage() {
-  const dayIdx = Math.floor(Date.now() / 86400000)
-  const pitchingAbbr = MLB_ABBRS[dayIdx % MLB_ABBRS.length]
-  const battingAbbr  = MLB_ABBRS[(dayIdx + 15) % MLB_ABBRS.length]
-
   let standings: TeamStanding[] = []
-  let pitchingStats = null
-  let battingStats  = null
-
   try {
     standings = getStandings()
-    const pitchers = getPitchers()
-    const players  = getPlayers()
-    pitchingStats  = getTeamPitchingStats(pitchingAbbr, pitchers)
-    battingStats   = getTeamBattingStats(battingAbbr, players)
   } catch {
     // data files unavailable — render gracefully
   }
 
-  const pitchTeamName = pitchingStats?.teamName ?? pitchingAbbr
-  const battTeamName  = battingStats?.teamName  ?? battingAbbr
+  const [lead, ...rest] = getArticles()
 
   return (
-    <div className="space-y-8">
-      {/* Section 1 — Header strip */}
-      <div className="border-b border-538-border pb-4">
-        <div className="flex items-start justify-between flex-wrap gap-2">
-          <div>
-            <h1 className="text-3xl">
-              MLB Intel
-            </h1>
-            <p className="text-sm text-538-muted mt-0.5">
-              Today&apos;s analysis, trends, and game previews
-            </p>
-          </div>
-          <span className="caps self-end">{formatDate()}</span>
-        </div>
-      </div>
-
-      {/* Section 2 — Top row: 3 columns */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-        {/* Col A — Pitching article (large) */}
-        <div className="md:col-span-1">
-          {pitchingStats ? (
-            <ArticleCard
-              category="Pitching Analysis"
-              teamAbbr={pitchingAbbr}
-              teamName={pitchTeamName}
-              headline={pitchingHeadline(pitchTeamName, pitchingStats)}
-              blurb={pitchingBlurb(pitchTeamName, pitchingStats)}
-              href={`/analysis/pitching/${pitchingAbbr}`}
-              percentiles={[['ERA', pitchingStats.eraPercentile], ['FIP', pitchingStats.fipPercentile], ['K/9', pitchingStats.k9Percentile], ['BB/9', pitchingStats.bb9Percentile], ['WHIP', pitchingStats.whipPercentile]]}
-            />
-          ) : (
-            <div className="bg-surface border border-538-border rounded-xl p-6 text-538-muted text-sm flex items-center justify-center h-full">
-              Pitching data unavailable
-            </div>
-          )}
-        </div>
-
-        {/* Col B — Batting article (medium) */}
-        <div className="md:col-span-1">
-          {battingStats ? (
-            <ArticleCard
-              category="Batting Analysis"
-              teamAbbr={battingAbbr}
-              teamName={battTeamName}
-              headline={battingHeadline(battTeamName, battingStats)}
-              blurb={battingBlurb(battTeamName, battingStats)}
-              href={`/analysis/batting/${battingAbbr}`}
-              percentiles={[['AVG', battingStats.avgPercentile], ['OBP', battingStats.obpPercentile], ['SLG', battingStats.slgPercentile], ['OPS', battingStats.opsPercentile]]}
-            />
-          ) : (
-            <div className="bg-surface border border-538-border rounded-xl p-6 text-538-muted text-sm flex items-center justify-center h-full">
-              Batting data unavailable
-            </div>
-          )}
-        </div>
-
-        {/* Col C — ELO Movers */}
-        <div className="md:col-span-1">
-          {standings.length > 0 ? (
-            <EloMoversWidget standings={standings} />
-          ) : (
-            <div className="bg-surface border border-538-border rounded-xl p-6 text-538-muted text-sm flex items-center justify-center h-full">
-              Standings data unavailable
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Section 3 — Pitcher Spotlight */}
-      <PitcherSpotlight />
-
-      {/* Section 4 — Close Games */}
+    <div className="space-y-12">
       <div>
-        <div className="rule-head"><h2>Most Competitive Games Today</h2><span className="caps">Closest win probability</span></div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <CloseGamesWidget />
+        <div className="rule-head"><h1 className="text-3xl">MLB Intel</h1></div>
+        {lead ? (
+          <div className="grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-8">
+            <ArticleCard article={lead} lead />
+            <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-8 content-start">
+              {rest.slice(0, 2).map(a => <ArticleCard key={a.slug} article={a} />)}
+            </div>
+          </div>
+        ) : <p className="text-sm text-538-muted">No articles yet.</p>}
+        {rest.length > 2 && (
+          <div className="mt-10">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {rest.slice(2, 5).map(a => <ArticleCard key={a.slug} article={a} />)}
+            </div>
+            <Link href="/articles" className="caps inline-block mt-4 !text-538-orange">All articles &rarr;</Link>
+          </div>
+        )}
+      </div>
+
+      <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 items-start">
+        {standings.length > 0 ? <EloMoversWidget standings={standings} /> : <p className="text-sm text-538-muted">Standings data unavailable</p>}
+        <div>
+          <div className="rule-head"><h2>Most Competitive Games Today</h2><span className="caps">Closest win probability</span></div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <CloseGamesWidget />
+          </div>
         </div>
       </div>
+
+      <PitcherSpotlight />
     </div>
   )
 }
