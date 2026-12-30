@@ -2,6 +2,8 @@
 
 import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react'
+import DateBar, { nearestGameDay } from './games/DateBar'
+import TeamPicker from './games/TeamPicker'
 import dynamic from 'next/dynamic'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend,
@@ -1947,13 +1949,13 @@ function MatchupCard({
   const awayLeading = played ? (game.awayScore as number) > (game.homeScore as number) : (awayWinPct ?? 50) >= 50
 
   return (
-    <div className="border border-538-border rounded-xl bg-surface overflow-hidden">
+    <div className="border-t-[3px] border-b border-b-538-border bg-surface overflow-hidden" style={{ borderTopColor: 'var(--color-text)' }}>
       <div className="p-3">
         {/* Top row: status / time + label */}
         <div className="flex items-center justify-between mb-2">
           <span className="text-2xs font-semibold">
             {game.gameStatus === 'Live'
-              ? <span className="text-green-400">● {game.inningHalf === 'Top' ? '▲' : game.inningHalf === 'Bottom' ? '▼' : ''}{game.inning ?? ''} Live</span>
+              ? <span style={{ color: 'rgb(var(--high))' }}>● {game.inningHalf === 'Top' ? '▲' : game.inningHalf === 'Bottom' ? '▼' : ''}{game.inning ?? ''} Live</span>
               : game.gameStatus === 'Final'
               ? <span className="text-538-muted">Final</span>
               : <span className="text-538-muted">{new Date(game.gameDate).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</span>}
@@ -1975,7 +1977,7 @@ function MatchupCard({
             </div>
             <div className="text-2xs text-538-muted leading-tight">
               {game.awayPitcher.isTbd
-                ? <span className="text-amber-600">SP: TBD</span>
+                ? <span className="italic">SP: TBD</span>
                 : <span>SP: {game.awayPitcher.name}</span>}
               <span className="mx-1 opacity-40">·</span>
               Elo {awayElo.toFixed(0)}
@@ -1991,7 +1993,7 @@ function MatchupCard({
                 {game.awayScore}
               </span>
             ) : awayWinPct != null ? (
-              <span className={`text-xl font-black tabular-nums ${awayLeading ? 'text-538-orange' : 'text-538-muted'}`}>
+              <span className={`text-xl font-black tabular-nums ${awayLeading ? 'text-538-text' : 'text-538-muted'}`}>
                 {awayWinPct}%
               </span>
             ) : null}
@@ -2000,9 +2002,9 @@ function MatchupCard({
 
         {/* Win-prob bar */}
         {!played && awayWinPct != null && (
-          <div className="h-1 rounded-full overflow-hidden my-0.5 flex" style={{ background: 'var(--color-border, #3D405B)' }}>
-            <div style={{ width: `${awayWinPct}%`, background: awayLeading ? '#F4845F' : 'var(--color-border, #3D405B)' }} />
-            <div style={{ width: `${homeWinPct}%`, background: !awayLeading ? '#F4845F' : 'var(--color-border, #3D405B)' }} />
+          <div className="h-1.5 my-0.5 flex gap-px">
+            <div style={{ width: `${awayWinPct}%`, background: awayLeading ? 'rgb(var(--high))' : 'var(--color-border)' }} />
+            <div style={{ width: `${homeWinPct}%`, background: !awayLeading ? 'rgb(var(--high))' : 'var(--color-border)' }} />
           </div>
         )}
 
@@ -2019,7 +2021,7 @@ function MatchupCard({
             </div>
             <div className="text-2xs text-538-muted leading-tight">
               {game.homePitcher.isTbd
-                ? <span className="text-amber-600">SP: TBD</span>
+                ? <span className="italic">SP: TBD</span>
                 : <span>SP: {game.homePitcher.name}</span>}
               <span className="mx-1 opacity-40">·</span>
               Elo {homeElo.toFixed(0)}
@@ -2035,7 +2037,7 @@ function MatchupCard({
                 {game.homeScore}
               </span>
             ) : homeWinPct != null ? (
-              <span className={`text-xl font-black tabular-nums ${!awayLeading ? 'text-538-orange' : 'text-538-muted'}`}>
+              <span className={`text-xl font-black tabular-nums ${!awayLeading ? 'text-538-text' : 'text-538-muted'}`}>
                 {homeWinPct}%
               </span>
             ) : null}
@@ -2060,7 +2062,7 @@ function MatchupCard({
           <button
             onClick={() => onUpdate({ breakdownOpen: true })}
             className="text-2xs border rounded px-2 py-1 font-semibold transition-colors hover:opacity-80"
-            style={{ borderColor: '#1467EB', color: '#1467EB' }}
+            style={{ borderColor: 'var(--color-text)', color: 'var(--color-text)' }}
           >
             Breakdown
           </button>
@@ -2324,20 +2326,22 @@ export default function MatchupLab({
   )
 
   // Load date schedule
-  const loadDateSchedule = useCallback(async () => {
+  const latest = useRef(0)
+  const loadDateSchedule = useCallback(async (day: string) => {
+    const run = ++latest.current
     setScheduleLoading(true)
     setScheduleError(null)
     setGames([])
     try {
-      const schedule = await fetchSchedule(date)
-      const newGames = schedule.map(buildGameState)
-      setGames(newGames)
+      const schedule = await fetchSchedule(day)
+      if (run !== latest.current) return
+      setGames(schedule.sort((a, b) => a.gameDate.localeCompare(b.gameDate)).map(buildGameState))
     } catch (err) {
-      setScheduleError(String(err))
+      if (run === latest.current) setScheduleError(String(err))
     } finally {
-      setScheduleLoading(false)
+      if (run === latest.current) setScheduleLoading(false)
     }
-  }, [date, buildGameState])
+  }, [buildGameState])
 
   // Build two-team matchup (no API needed)
   const buildTeamMatchup = useCallback(() => {
@@ -2366,10 +2370,20 @@ export default function MatchupLab({
     setScheduleError(null)
   }, [awayTeamId, homeTeamId, date, buildGameState])
 
-  // Auto-load date mode on mount
+  // Start on today, or the nearest day that has games
+  const [ready, setReady] = useState(false)
+  const [jumped, setJumped] = useState<string | null>(null)
   useEffect(() => {
-    if (mode === 'date') loadDateSchedule()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    const today = todayStr()
+    nearestGameDay(today)
+      .then(day => { if (day !== today) { setDate(day); setJumped(day) } })
+      .catch(() => null)
+      .finally(() => setReady(true))
+  }, [])
+
+  useEffect(() => {
+    if (ready && mode === 'date') loadDateSchedule(date)
+  }, [ready, mode, date, loadDateSchedule])
 
   function updateGame(gameId: number, updates: Partial<GameState>) {
     setGames((prev) =>
@@ -2380,91 +2394,32 @@ export default function MatchupLab({
   return (
     <div className="space-y-6">
       {/* Mode toggle */}
-      <div className="flex items-center gap-2">
+      <div className="inline-flex border border-538-border">
         {(['date', 'teams'] as const).map((m) => (
-          <button
-            key={m}
-            onClick={() => setMode(m)}
-            className={`px-4 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-sm border transition-colors ${
-              mode === m
-                ? 'bg-538-orange text-white border-538-orange'
-                : 'border-538-border text-538-muted hover:text-538-text hover:border-538-text'
-            }`}
-          >
-            {m === 'date' ? 'By Date' : 'Two Teams'}
+          <button key={m} onClick={() => { setMode(m); if (m === 'teams') { setGames([]); setScheduleError(null) } }} className="caps px-4 py-1.5"
+            style={mode === m ? { background: 'var(--color-text)', color: 'var(--color-surface)' } : undefined}>
+            {m === 'date' ? 'Schedule' : 'Any two teams'}
           </button>
         ))}
       </div>
 
-      {/* Controls */}
       {mode === 'date' && (
-        <div className="flex items-center gap-3 flex-wrap">
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="border border-538-border rounded-sm px-3 py-1.5 text-sm text-538-text bg-surface outline-none focus:border-538-orange"
-          />
-          <button
-            onClick={loadDateSchedule}
-            disabled={scheduleLoading}
-            className="px-4 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-sm bg-538-orange text-white hover:opacity-90 disabled:opacity-50 transition-opacity"
-          >
-            {scheduleLoading ? 'Loading…' : 'Load Schedule'}
-          </button>
+        <div>
+          <DateBar date={date} onChange={setDate} />
+          {jumped === date && <p className="text-sm text-538-muted mt-2">No games today, so this is the nearest day with games.</p>}
         </div>
       )}
 
       {mode === 'teams' && (
-        <div className="flex items-center gap-3 flex-wrap">
-          <div>
-            <label className="block text-2xs font-semibold uppercase tracking-widest text-538-muted mb-1">
-              Away
-            </label>
-            <select
-              value={awayTeamId}
-              onChange={(e) => setAwayTeamId(Number(e.target.value))}
-              className="border border-538-border rounded-sm px-3 py-1.5 text-sm text-538-text bg-surface outline-none focus:border-538-orange"
-            >
-              {MLB_TEAMS.map((t) => (
-                <option key={t.id} value={t.id}>{t.name}</option>
-              ))}
-            </select>
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-8">
+            <TeamPicker label="Away" teams={MLB_TEAMS} value={awayTeamId} onChange={setAwayTeamId} />
+            <TeamPicker label="Home" teams={MLB_TEAMS} value={homeTeamId} onChange={setHomeTeamId} />
           </div>
-          <div className="text-538-muted text-lg mt-4">@</div>
-          <div>
-            <label className="block text-2xs font-semibold uppercase tracking-widest text-538-muted mb-1">
-              Home
-            </label>
-            <select
-              value={homeTeamId}
-              onChange={(e) => setHomeTeamId(Number(e.target.value))}
-              className="border border-538-border rounded-sm px-3 py-1.5 text-sm text-538-text bg-surface outline-none focus:border-538-orange"
-            >
-              {MLB_TEAMS.map((t) => (
-                <option key={t.id} value={t.id}>{t.name}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-2xs font-semibold uppercase tracking-widest text-538-muted mb-1">
-              Date (optional)
-            </label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="border border-538-border rounded-sm px-3 py-1.5 text-sm text-538-text bg-surface outline-none focus:border-538-orange"
-            />
-          </div>
-          <div className="mt-4">
-            <button
-              onClick={buildTeamMatchup}
-              className="px-4 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-sm bg-538-orange text-white hover:opacity-90 transition-opacity"
-            >
-              Run Simulation
-            </button>
-          </div>
+          <button onClick={buildTeamMatchup} disabled={awayTeamId === homeTeamId} className="caps px-5 py-2 disabled:opacity-40"
+            style={{ background: 'var(--color-text)', color: 'var(--color-surface)' }}>
+            Simulate {TEAM_ID_TO_ABBR[awayTeamId]} at {TEAM_ID_TO_ABBR[homeTeamId]}
+          </button>
         </div>
       )}
 
@@ -2473,7 +2428,7 @@ export default function MatchupLab({
         <div className="border border-red-200 bg-red-50 rounded-sm px-4 py-3 text-sm text-red-700">
           Could not load game data. MLB Stats API may be unavailable.{' '}
           <button
-            onClick={mode === 'date' ? loadDateSchedule : buildTeamMatchup}
+            onClick={() => mode === 'date' ? loadDateSchedule(date) : buildTeamMatchup()}
             className="underline font-medium"
           >
             Retry
@@ -2501,9 +2456,9 @@ export default function MatchupLab({
       )}
 
       {/* No games state */}
-      {!scheduleLoading && !scheduleError && games.length === 0 && mode === 'date' && (
+      {ready && !scheduleLoading && !scheduleError && games.length === 0 && mode === 'date' && (
         <div className="border border-538-border rounded-sm bg-surface px-4 py-10 text-center text-538-muted text-sm">
-          No games found for {date}. Try a different date or switch to Two Teams mode.
+          No games on this day. Use the arrows or the calendar to find one.
         </div>
       )}
 
@@ -2512,7 +2467,7 @@ export default function MatchupLab({
         <div className="space-y-4">
           {mode === 'date' && games.length > 1 && (
             <div className="flex items-center justify-between">
-              <span className="text-2xs text-538-muted">{games.length} games on {date}</span>
+              <span className="text-2xs text-538-muted">{games.length} games</span>
               <button
                 onClick={() => {
                   setGames((prev) =>
