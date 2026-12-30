@@ -7,16 +7,20 @@ import clsx from 'clsx'
 import GameTicker from './GameTicker'
 import SearchBar from './SearchBar'
 
+const CONTRACTS_URL = 'https://sdisorbo.github.io/samalytics-contracts/'
+
+// `main` links are the tabs; the menu button lists everything.
 const LINKS = [
-  { href: '/',         label: 'Home' },
-  { href: '/standings', label: 'Standings' },
-  { href: '/ratings',   label: 'ELO Ratings' },
-  { href: '/pitchers',  label: 'Pitchers' },
-  { href: '/players',   label: 'Batters' },
-  { href: '/war',       label: 'Player WAR' },
+  { href: '/',            label: 'Home',       main: true },
+  { href: '/standings',   label: 'Standings',  main: true },
+  { href: '/ratings',     label: 'ELO Ratings' },
+  { href: '/pitchers',    label: 'Pitchers' },
+  { href: '/players',     label: 'Batters' },
+  { href: '/war',         label: 'Player WAR', main: true },
   { href: '/matchup',     label: 'Pitch Lab' },
-  { href: '/matchup-lab', label: 'Games' },
-  { href: '/pitch-vis',        label: 'Pitch Vis' },
+  { href: '/matchup-lab', label: 'Games',      main: true },
+  { href: '/pitch-vis',   label: 'Pitch Vis' },
+  { href: CONTRACTS_URL,  label: 'Contracts',  main: true },
 ]
 
 function ThemeToggle() {
@@ -68,16 +72,25 @@ function ThemeToggle() {
 
 export default function Nav() {
   const pathname = usePathname()
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   // Close mobile menu on route change
-  useEffect(() => { setMobileOpen(false) }, [pathname])
+  useEffect(() => { setMenuOpen(false) }, [pathname])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // exact segment match, so /matchup is not also lit on /matchup-lab
+  const isActive = (href: string) => href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/')
 
   return (
     <header className="sticky top-0 z-50" style={{ backgroundColor: 'var(--color-surface)', borderBottom: '2px solid var(--color-text)' }}>
       <div className="max-w-screen-xl mx-auto px-4">
         <div className="flex items-center gap-2 h-14">
-          <Link href="/" className="shrink-0 flex items-center gap-2 text-xl sm:text-[29px] font-black leading-none" style={{ letterSpacing: '-1.2px' }} onClick={() => setMobileOpen(false)}>
+          <Link href="/" className="shrink-0 flex items-center gap-2 text-xl sm:text-[29px] font-black leading-none" style={{ letterSpacing: '-1.2px' }} onClick={() => setMenuOpen(false)}>
             <img src="/logo-mark.svg" alt="" width={28} height={28} className="w-6 h-6 sm:w-7 sm:h-7" />
             <span>Samalytics<span className="font-normal text-538-muted"> | </span><span className="font-bold text-538-orange">MLB</span></span>
           </Link>
@@ -86,21 +99,22 @@ export default function Nav() {
             <SearchBar />
             <ThemeToggle />
             <button
-              className="sm:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5"
-              onClick={() => setMobileOpen(v => !v)}
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              className="w-9 h-9 flex flex-col items-center justify-center gap-1.5"
+              onClick={() => setMenuOpen(v => !v)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
             >
-              <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', mobileOpen && 'translate-y-2 rotate-45')} />
-              <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', mobileOpen && 'opacity-0')} />
-              <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', mobileOpen && '-translate-y-2 -rotate-45')} />
+              <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', menuOpen && 'translate-y-2 rotate-45')} />
+              <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', menuOpen && 'opacity-0')} />
+              <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', menuOpen && '-translate-y-2 -rotate-45')} />
             </button>
           </div>
         </div>
 
-        {/* Nav links — desktop */}
-        <nav className="hidden sm:flex items-center gap-x-4 overflow-x-auto">
-          {LINKS.map(({ href, label }) => {
-            const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
+        {/* Main tabs */}
+        <nav className="flex items-center gap-x-3 sm:gap-x-4 overflow-x-auto">
+          {LINKS.filter(l => l.main).map(({ href, label }) => {
+            const active = isActive(href)
             return (
               <Link
                 key={href}
@@ -115,27 +129,20 @@ export default function Nav() {
         </nav>
       </div>
 
-      {/* Mobile menu dropdown */}
-      {mobileOpen && (
-        <nav className="sm:hidden border-t border-538-border" style={{ backgroundColor: 'var(--color-surface)' }}>
-          <div className="max-w-screen-xl mx-auto px-2 py-2 grid grid-cols-2 gap-1">
-            {LINKS.map(({ href, label }) => {
-              const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  className={clsx(
-                    'px-3 py-2.5 rounded-lg text-sm font-semibold tracking-wide uppercase transition-colors text-center',
-                    active
-                      ? 'bg-538-orange text-white'
-                      : 'text-538-muted hover:text-538-text hover:bg-538-bg'
-                  )}
-                >
-                  {label}
-                </Link>
-              )
-            })}
+      {/* Full menu */}
+      {menuOpen && (
+        <nav aria-label="All pages" className="border-t border-538-border" style={{ backgroundColor: 'var(--color-surface)' }}>
+          <div className="max-w-screen-xl mx-auto px-4 py-2 grid grid-cols-2 sm:grid-cols-5 gap-x-4">
+            {LINKS.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMenuOpen(false)}
+                className={clsx('caps py-2.5 border-b border-538-border hover:!text-538-text', isActive(href) && '!text-538-text font-bold')}
+              >
+                {label}
+              </Link>
+            ))}
           </div>
         </nav>
       )}
