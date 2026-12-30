@@ -1,6 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {},
+  experimental: {
+    // article files are read while pages render, so ship them with those pages
+    outputFileTracingIncludes: {
+      '/': ['./content/**/*', './public/photos.json'],
+      '/articles': ['./content/**/*', './public/photos.json'],
+    },
+  },
   images: {
     remotePatterns: [
       {
