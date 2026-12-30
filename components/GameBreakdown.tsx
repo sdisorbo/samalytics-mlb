@@ -1,5 +1,6 @@
 'use client'
 
+import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
 import { useState, useEffect } from 'react'
 
 const BLUE = '#1467EB'
@@ -314,7 +315,7 @@ async function exportSprayImage(opts: SprayExportOpts) {
   ctx.fillStyle = '#0D1117'; ctx.fillRect(0, 0, W, H)
 
   const [headshotImg, teamLogoImg, siteLogoImg] = await Promise.all([
-    loadImg(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${playerId}/headshot/67/current`),
+    loadHeadshot(playerId),
     loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${espnSlug(teamAbbr)}.png`),
     loadImg('/logo.png'),
   ])
@@ -435,7 +436,7 @@ async function exportSprayImage(opts: SprayExportOpts) {
     ctx.fillText('samalytics', W - PAD, footerY + 4)
   }
 
-  canvas.toBlob(async blob => {
+  withPhotoCredit(canvas, playerId).toBlob(async blob => {
     if (!blob) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])

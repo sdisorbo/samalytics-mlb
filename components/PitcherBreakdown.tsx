@@ -1,5 +1,6 @@
 'use client'
 
+import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
 import { useState } from 'react'
 import Link from 'next/link'
 import type { GameBreakdown } from '@/lib/pitcherGame'
@@ -370,7 +371,7 @@ async function exportBreakdownImage(data: GameBreakdown) {
   ctx.fillStyle = '#0D1117'; ctx.fillRect(0, 0, W, H)
 
   const [headshotImg, teamLogoImg, siteLogoImg] = await Promise.all([
-    loadImgPB(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${data.playerId}/headshot/67/current`),
+    loadHeadshot(data.playerId),
     loadImgPB(`https://a.espncdn.com/i/teamlogos/mlb/500/${espnSlugPB(data.pitcherTeamAbbr)}.png`),
     loadImgPB('/logo.png'),
   ])
@@ -570,7 +571,7 @@ async function exportBreakdownImage(data: GameBreakdown) {
     ctx.fillText('samalytics', W - PAD, footerY + 2)
   }
 
-  canvas.toBlob(async blob => {
+  withPhotoCredit(canvas, data.playerId).toBlob(async blob => {
     if (!blob) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])

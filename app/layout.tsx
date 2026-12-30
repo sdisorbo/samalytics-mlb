@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Analytics } from '@vercel/analytics/next'
 import Nav from '@/components/Nav'
 import PinMode from '@/components/PinMode'
@@ -32,6 +33,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Nav />
         {admin && <PinMode />}
         <main className="max-w-screen-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 overflow-x-hidden">{children}</main>
+        <footer className="max-w-screen-xl mx-auto px-4 py-6 caps" style={{ borderTop: '2px solid var(--color-border)' }}>
+          <Link href="/photo-credits" className="hover:underline">Photo credits</Link>
+        </footer>
         <Analytics />
       </body>
     </html>

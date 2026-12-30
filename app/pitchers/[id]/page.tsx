@@ -1,5 +1,6 @@
 'use client'
 
+import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 
@@ -152,7 +153,7 @@ async function exportZoneImage(opts: {
   // Load headshot + team logo
   const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
   const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadImg(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${pitcherId}/headshot/67/current`),
+    loadHeadshot(pitcherId),
     loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
     loadImg('/logo.png'),
   ])
@@ -273,7 +274,7 @@ async function exportZoneImage(opts: {
   }
 
   // Copy or download
-  canvas.toBlob(async blob => {
+  withPhotoCredit(canvas, pitcherId).toBlob(async blob => {
     if (!blob) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
@@ -401,7 +402,7 @@ async function exportPitcherRarImage(opts: {
 
   const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
   const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadImg(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${pitcherId}/headshot/67/current`),
+    loadHeadshot(pitcherId),
     loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
     loadImg('/logo.png'),
   ])
@@ -500,7 +501,7 @@ async function exportPitcherRarImage(opts: {
     ctx.fillText('samalytics', W - PAD, footerY)
   }
 
-  canvas.toBlob(async blob => {
+  withPhotoCredit(canvas, pitcherId).toBlob(async blob => {
     if (!blob) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
@@ -676,7 +677,7 @@ async function exportPitchMixImage(opts: {
 
   const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
   const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadImg(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${pitcherId}/headshot/67/current`),
+    loadHeadshot(pitcherId),
     loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
     loadImg('/logo.png'),
   ])
@@ -798,7 +799,7 @@ async function exportPitchMixImage(opts: {
     ctx.fillText('samalytics', W - PAD, footerY)
   }
 
-  canvas.toBlob(async blob => {
+  withPhotoCredit(canvas, pitcherId).toBlob(async blob => {
     if (!blob) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])

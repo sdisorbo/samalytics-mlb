@@ -1,5 +1,6 @@
 'use client'
 
+import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import dynamic from 'next/dynamic'
 import {
@@ -739,7 +740,7 @@ function GamePitchMap({ gamePitches, currentPitcherId, awayAbbr, homeAbbr }: { g
       const slug = ESPN_ABBR_ML[pitcherTeamAbbr] ?? pitcherTeamAbbr.toLowerCase()
 
       const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-        loadImgML(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${pitcher.pitcherId}/headshot/67/current`),
+        loadHeadshot(pitcher.pitcherId),
         loadImgML(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
         loadImgML('/logo.png'),
       ])
@@ -807,7 +808,7 @@ function GamePitchMap({ gamePitches, currentPitcherId, awayAbbr, homeAbbr }: { g
       }
 
       await new Promise<void>(resolve => {
-        canvas.toBlob(async blob => {
+        withPhotoCredit(canvas, pitcher.pitcherId).toBlob(async blob => {
           if (!blob) { resolve(); return }
           try {
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])

@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
+import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 
@@ -152,7 +153,7 @@ async function exportBatterZoneImage(opts: {
 
   const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
   const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadImg(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${batterId}/headshot/67/current`),
+    loadHeadshot(batterId),
     loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
     loadImg('/logo.png'),
   ])
@@ -273,7 +274,7 @@ async function exportBatterZoneImage(opts: {
     ctx.fillText('samalytics', W - PAD, legendY + 16)
   }
 
-  canvas.toBlob(async blob => {
+  withPhotoCredit(canvas, batterId).toBlob(async blob => {
     if (!blob) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
@@ -305,7 +306,7 @@ async function exportRarImage(opts: {
 
   const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
   const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadImg(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${batterId}/headshot/67/current`),
+    loadHeadshot(batterId),
     loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
     loadImg('/logo.png'),
   ])
@@ -416,7 +417,7 @@ async function exportRarImage(opts: {
     ctx.fillText('samalytics', W - PAD, footerY)
   }
 
-  canvas.toBlob(async blob => {
+  withPhotoCredit(canvas, batterId).toBlob(async blob => {
     if (!blob) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
@@ -450,7 +451,7 @@ async function exportSprayImage(opts: {
 
   const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
   const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadImg(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${batterId}/headshot/67/current`),
+    loadHeadshot(batterId),
     loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
     loadImg('/logo.png'),
   ])
@@ -592,7 +593,7 @@ async function exportSprayImage(opts: {
     ctx.textAlign = 'right'; ctx.fillText('samalytics', W - PAD, footerY + LOGO_H / 2)
   }
 
-  canvas.toBlob(async blob => {
+  withPhotoCredit(canvas, batterId).toBlob(async blob => {
     if (!blob) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
@@ -1068,7 +1069,7 @@ async function exportBatterSeqImage(opts: {
 
   const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
   const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadImg(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${batterId}/headshot/67/current`),
+    loadHeadshot(batterId),
     loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
     loadImg('/logo.png'),
   ])
@@ -1182,7 +1183,7 @@ async function exportBatterSeqImage(opts: {
     ctx.fillText('samalytics', W - PAD, footerY)
   }
 
-  canvas.toBlob(async blob => {
+  withPhotoCredit(canvas, batterId).toBlob(async blob => {
     if (!blob) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
@@ -1377,7 +1378,7 @@ async function exportSplitsImage(opts: {
 
   const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
   const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadImg(`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${batterId}/headshot/67/current`),
+    loadHeadshot(batterId),
     loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
     loadImg('/logo.png'),
   ])
@@ -1479,7 +1480,7 @@ async function exportSplitsImage(opts: {
   }
 
   await new Promise<void>(resolve => {
-    canvas.toBlob(async blob => {
+    withPhotoCredit(canvas, batterId).toBlob(async blob => {
       if (!blob) { resolve(); return }
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])

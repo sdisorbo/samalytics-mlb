@@ -1,5 +1,6 @@
 'use client'
 
+import { mlbHeadshot, usePhotos } from '@/lib/headshots'
 import { useState, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import {
@@ -198,6 +199,8 @@ function MarketDiagonal({ dpwM, xD, yD }: { dpwM: number; xD: Domain; yD: Domain
 
 function HeadshotDot({ teamPrimary }: { teamPrimary: string }) {
   return function Dot(props: Record<string, unknown>) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const photos = usePhotos()
     const { cx, cy, payload } = props as { cx: number; cy: number; payload: ScatterPoint }
     const r = 13
     const id = `clip-${payload.bref_id}-${payload.player_type}`
@@ -209,7 +212,8 @@ function HeadshotDot({ teamPrimary }: { teamPrimary: string }) {
         <circle cx={cx} cy={cy} r={r + 1} fill={teamPrimary} opacity={0.9} />
         {payload.player_id ? (
           <image
-            href={`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${payload.player_id}/headshot/67/current`}
+            href={photos[payload.player_id]?.url ?? mlbHeadshot(payload.player_id)}
+            preserveAspectRatio="xMidYMin slice"
             x={cx - r + 1} y={cy - r + 1} width={(r - 1) * 2} height={(r - 1) * 2}
             clipPath={`url(#${id})`}
           />
@@ -222,8 +226,10 @@ function HeadshotDot({ teamPrimary }: { teamPrimary: string }) {
 }
 
 function ScatterTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload: ScatterPoint }> }) {
+  const photos = usePhotos()
   if (!active || !payload?.length) return null
   const d = payload[0].payload
+  const photo = d.player_id ? photos[d.player_id] : undefined
   return (
     <div className="bg-538-card border border-538-border rounded px-3 py-2 text-xs shadow-lg pointer-events-none">
       <div className="font-semibold text-538-text">{d.name}</div>
@@ -231,6 +237,7 @@ function ScatterTooltip({ active, payload }: { active?: boolean; payload?: Array
       <div className="mt-1 font-mono">WAR: <span className="font-semibold text-538-text">{d.war.toFixed(1)}</span></div>
       <div className="font-mono">Salary: <span className="font-semibold text-538-text">{fmtSalary(d.salary)}</span></div>
       {d.war >= 0.5 && <div className="font-mono">$/WAR: <span className="text-538-text">{fmtSalary(d.salary / d.war)}/W</span></div>}
+      {photo && <div className="mt-1 text-538-muted">Photo: {photo.artist}, {photo.license}</div>}
     </div>
   )
 }
