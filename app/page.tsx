@@ -48,74 +48,44 @@ function shortDate(): string {
 
 interface ArticleCardProps {
   category: string
-  categoryColor: string // hex or tailwind
   teamAbbr: string
   teamName: string
   headline: string
   blurb: string
   href: string
-  size?: 'large' | 'medium'
+  percentiles: [string, number][]
 }
 
 function ArticleCard({
   category,
-  categoryColor,
   teamAbbr,
   teamName,
   headline,
   blurb,
   href,
-  size = 'medium',
+  percentiles,
 }: ArticleCardProps) {
   return (
-    <Link
-      href={href}
-      className="group flex flex-col bg-surface border border-538-border rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden h-full"
-    >
-
-      <div className="flex flex-col flex-1 p-4 gap-3">
-        {/* Category badge */}
-        <div className="flex items-center justify-between">
-          <span
-            className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full text-white"
-            style={{ backgroundColor: categoryColor }}
-          >
-            {category}
-          </span>
-          <span className="text-[11px] text-538-muted">{shortDate()}</span>
-        </div>
-
-        {/* Team identity */}
-        <div className="flex items-center gap-2">
-          <img
-            src={logoUrl(teamAbbr)}
-            alt={teamAbbr}
-            width={size === 'large' ? 24 : 20}
-            height={size === 'large' ? 24 : 20}
-            className="object-contain"
-          />
-          <span className="text-xs font-semibold text-538-muted uppercase tracking-wider">
-            {teamName}
-          </span>
-        </div>
-
-        {/* Headline */}
-        <h2
-          className={`font-bold text-538-text leading-snug group-hover:text-538-orange transition-colors ${
-            size === 'large' ? 'text-xl' : 'text-base'
-          }`}
-        >
-          {headline}
-        </h2>
-
-        {/* Blurb */}
-        <p className="text-sm text-538-muted leading-relaxed flex-1">{blurb}</p>
-
-        {/* CTA */}
-        <div className="text-xs font-semibold text-538-orange group-hover:underline mt-auto pt-1">
-          Read Analysis →
-        </div>
+    <Link href={href} className="group rule-col">
+      <span className="caps">{category}</span>
+      <div className="flex items-center gap-2 mt-2">
+        <img src={logoUrl(teamAbbr)} alt={teamAbbr} width={24} height={24} className="object-contain" />
+        <span className="font-bold text-sm">{teamName}</span>
       </div>
+      <h2 className="font-bold text-[19px] leading-tight mt-2 mb-2 group-hover:underline">{headline}</h2>
+      <p className="text-sm text-538-muted mb-3">{blurb}</p>
+      <span className="caps">League percentile</span>
+      {percentiles.map(([label, value]) => (
+        <div key={label} className="grid grid-cols-[1fr_40px_45%] gap-2 items-center h-[30px] border-b border-538-border text-sm">
+          <span>{label}</span>
+          <span className="font-mono text-right">{value}</span>
+          <span className="relative h-full">
+            <span className="absolute inset-y-0 left-1/2 w-px bg-538-text" />
+            <span className="absolute top-[9px] w-[11px] h-[11px] rounded-full -translate-x-1/2" style={{ left: `${value}%`, backgroundColor: 'var(--color-accent)' }} />
+          </span>
+        </div>
+      ))}
+      <span className="caps mt-auto pt-3 !text-538-orange">Read analysis &rarr;</span>
     </Link>
   )
 }
@@ -146,32 +116,30 @@ function EloMoversWidget({ standings }: { standings: TeamStanding[] }) {
     )
   }
 
+  const moving = standings.some((t) => t.elo_change_7d !== 0)
+  const leaders = [...standings].sort((a, b) => b.elo_rating - a.elo_rating).slice(0, 8)
+
   return (
-    <div className="bg-surface border border-538-border rounded-xl shadow-sm overflow-hidden h-full flex flex-col">
-      <div className="p-4 flex flex-col flex-1">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: '#D97706' }}>
-            ELO Movers
-          </span>
-          <span className="text-[11px] text-538-muted">7-day change</span>
-        </div>
-
-        <div className="mb-3">
-          <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-1">Rising</div>
+    <div className="rule-col">
+      <span className="caps">{moving ? 'ELO movers, 7-day change' : 'ELO leaders'}</span>
+      {moving ? (
+        <>
+          <div className="caps mt-2 !text-emerald-600">Rising</div>
           {risers.map((t) => <Row key={t.team_abbr} team={t} highlight="up" />)}
-        </div>
-
-        <div>
-          <div className="text-[10px] font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400 mb-1 mt-2">Falling</div>
+          <div className="caps mt-3 !text-rose-600">Falling</div>
           {fallers.map((t) => <Row key={t.team_abbr} team={t} highlight="down" />)}
-        </div>
-
-        <div className="mt-auto pt-3">
-          <Link href="/ratings" className="text-xs font-semibold text-538-orange hover:underline">
-            Full ELO Ratings →
-          </Link>
-        </div>
-      </div>
+        </>
+      ) : (
+        leaders.map((t) => (
+          <div key={t.team_abbr} className="flex items-center gap-2 py-1.5 border-b border-538-border text-sm">
+            <img src={logoUrl(t.team_abbr)} alt={t.team_abbr} width={20} height={20} className="object-contain" />
+            <span className="font-bold flex-1">{t.team}</span>
+            <span className="font-mono text-538-muted">{t.wins}-{t.losses}</span>
+            <span className="font-mono w-12 text-right">{t.elo_rating.toFixed(0)}</span>
+          </div>
+        ))
+      )}
+      <Link href="/ratings" className="caps mt-auto pt-3 !text-538-orange">Full ELO ratings &rarr;</Link>
     </div>
   )
 }
@@ -206,31 +174,30 @@ export default async function HomePage() {
       <div className="border-b border-538-border pb-4">
         <div className="flex items-start justify-between flex-wrap gap-2">
           <div>
-            <h1 className="font-orbitron font-black text-2xl tracking-wider text-538-orange uppercase">
+            <h1 className="text-3xl">
               MLB Intel
             </h1>
             <p className="text-sm text-538-muted mt-0.5">
               Today&apos;s analysis, trends, and game previews
             </p>
           </div>
-          <span className="text-sm text-538-muted font-medium mt-1">{formatDate()}</span>
+          <span className="caps self-end">{formatDate()}</span>
         </div>
       </div>
 
       {/* Section 2 — Top row: 3 columns */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
         {/* Col A — Pitching article (large) */}
         <div className="md:col-span-1">
           {pitchingStats ? (
             <ArticleCard
               category="Pitching Analysis"
-              categoryColor="#3D405B"
               teamAbbr={pitchingAbbr}
               teamName={pitchTeamName}
               headline={pitchingHeadline(pitchTeamName, pitchingStats)}
               blurb={pitchingBlurb(pitchTeamName, pitchingStats)}
               href={`/analysis/pitching/${pitchingAbbr}`}
-              size="large"
+              percentiles={[['ERA', pitchingStats.eraPercentile], ['FIP', pitchingStats.fipPercentile], ['K/9', pitchingStats.k9Percentile], ['BB/9', pitchingStats.bb9Percentile], ['WHIP', pitchingStats.whipPercentile]]}
             />
           ) : (
             <div className="bg-surface border border-538-border rounded-xl p-6 text-538-muted text-sm flex items-center justify-center h-full">
@@ -244,13 +211,12 @@ export default async function HomePage() {
           {battingStats ? (
             <ArticleCard
               category="Batting Analysis"
-              categoryColor="#B20D30"
               teamAbbr={battingAbbr}
               teamName={battTeamName}
               headline={battingHeadline(battTeamName, battingStats)}
               blurb={battingBlurb(battTeamName, battingStats)}
               href={`/analysis/batting/${battingAbbr}`}
-              size="medium"
+              percentiles={[['AVG', battingStats.avgPercentile], ['OBP', battingStats.obpPercentile], ['SLG', battingStats.slgPercentile], ['OPS', battingStats.opsPercentile]]}
             />
           ) : (
             <div className="bg-surface border border-538-border rounded-xl p-6 text-538-muted text-sm flex items-center justify-center h-full">
@@ -272,25 +238,11 @@ export default async function HomePage() {
       </div>
 
       {/* Section 3 — Pitcher Spotlight */}
-      <div>
-        <div className="flex items-center gap-3 mb-4">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-538-muted">
-            Last Night&apos;s Best Start
-          </h2>
-          <div className="flex-1 h-px bg-538-border" />
-        </div>
-        <PitcherSpotlight />
-      </div>
+      <PitcherSpotlight />
 
       {/* Section 4 — Close Games */}
       <div>
-        <div className="flex items-center gap-3 mb-4">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-538-muted">
-            Most Competitive Games Today
-          </h2>
-          <div className="flex-1 h-px bg-538-border" />
-          <span className="text-[11px] text-538-muted">Closest win probability</span>
-        </div>
+        <div className="rule-head"><h2>Most Competitive Games Today</h2><span className="caps">Closest win probability</span></div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <CloseGamesWidget />
         </div>

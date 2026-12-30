@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
 import GameTicker from './GameTicker'
@@ -75,72 +74,44 @@ export default function Nav() {
   useEffect(() => { setMobileOpen(false) }, [pathname])
 
   return (
-    <header className="border-b border-538-border sticky top-0 z-50" style={{ backgroundColor: 'var(--color-surface)' }}>
-      <div className="max-w-screen-xl mx-auto px-4 flex items-center gap-3 h-12">
-        {/* Dark mode toggle */}
-        <ThemeToggle />
-
-        {/* Divider — desktop only */}
-        <div className="h-5 w-px bg-538-border hidden sm:block" />
-
-        {/* Logo + wordmark */}
-        <Link href="/" className="flex items-center gap-2 shrink-0" onClick={() => setMobileOpen(false)}>
-          <Image
-            src="/logo.png"
-            alt="Samalytics MLB Engine"
-            width={40}
-            height={30}
-            className="nav-logo object-contain"
-            priority
-          />
-          <div className="flex flex-col leading-none">
-            <span className="font-orbitron font-black text-538-orange tracking-wider" style={{ fontSize: '0.78rem' }}>
-              SAMALYTICS
-            </span>
-            <span className="font-bold text-538-muted tracking-widest uppercase hidden sm:block" style={{ fontSize: '0.55rem' }}>
-              MLB ENGINE
-            </span>
+    <header className="sticky top-0 z-50" style={{ backgroundColor: 'var(--color-surface)', borderBottom: '2px solid var(--color-text)' }}>
+      <div className="max-w-screen-xl mx-auto px-4">
+        <div className="flex items-center gap-2 h-14">
+          <Link href="/" className="shrink-0 text-xl sm:text-[29px] font-black leading-none" style={{ letterSpacing: '-1.2px' }} onClick={() => setMobileOpen(false)}>
+            Samalytics<span className="font-normal text-538-muted"> | </span><span className="font-bold text-538-orange">MLB</span>
+          </Link>
+          <div className="flex items-center gap-1 ml-auto">
+            <div id="pin-slot" />
+            <SearchBar />
+            <ThemeToggle />
+            <button
+              className="sm:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5"
+              onClick={() => setMobileOpen(v => !v)}
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            >
+              <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', mobileOpen && 'translate-y-2 rotate-45')} />
+              <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', mobileOpen && 'opacity-0')} />
+              <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', mobileOpen && '-translate-y-2 -rotate-45')} />
+            </button>
           </div>
-        </Link>
-
-        {/* Divider — desktop only */}
-        <div className="h-5 w-px bg-538-border hidden sm:block" />
+        </div>
 
         {/* Nav links — desktop */}
-        <nav className="hidden sm:flex items-center gap-0.5 overflow-x-auto flex-1">
+        <nav className="hidden sm:flex items-center gap-x-4 overflow-x-auto">
           {LINKS.map(({ href, label }) => {
             const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
             return (
               <Link
                 key={href}
                 href={href}
-                className={clsx(
-                  'px-3 py-1 rounded-lg text-xs font-semibold tracking-wide uppercase transition-colors whitespace-nowrap',
-                  active
-                    ? 'bg-538-orange text-white'
-                    : 'text-538-muted hover:text-538-text'
-                )}
-                style={!active ? { backgroundColor: 'transparent' } : undefined}
+                className={clsx('caps whitespace-nowrap py-1.5 border-b-[3px] hover:!text-538-text', active ? '!text-538-text' : 'border-transparent')}
+                style={active ? { borderColor: 'var(--color-accent)' } : undefined}
               >
                 {label}
               </Link>
             )
           })}
         </nav>
-
-        {/* Right actions: search icon + hamburger (mobile only) */}
-        <div className="flex items-center gap-1 ml-auto sm:ml-0">
-          <SearchBar />
-          <button
-            className="sm:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5 rounded-lg hover:bg-538-bg transition-colors"
-            onClick={() => setMobileOpen(v => !v)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-          >
-            <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', mobileOpen && 'translate-y-2 rotate-45')} />
-            <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', mobileOpen && 'opacity-0')} />
-            <span className={clsx('block h-0.5 w-5 bg-538-text transition-all duration-200', mobileOpen && '-translate-y-2 -rotate-45')} />
-          </button>
-        </div>
       </div>
 
       {/* Mobile menu dropdown */}

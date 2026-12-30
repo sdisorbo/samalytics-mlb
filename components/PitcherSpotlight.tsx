@@ -18,8 +18,8 @@ export default function PitcherSpotlight() {
 
   if (loading) {
     return (
-      <div className="bg-surface border border-538-border rounded-xl overflow-hidden">
-        <div className="h-1 w-full" style={{ backgroundColor: '#3D405B' }} />
+      <div>
+        <div className="rule-head"><h2>Last Night&apos;s Best Start</h2></div>
         <div className="p-4 space-y-3">
           <div className="h-4 w-32 bg-538-border/30 rounded animate-pulse" />
           <div className="h-24 bg-538-border/30 rounded-xl animate-pulse" />
@@ -31,5 +31,10 @@ export default function PitcherSpotlight() {
 
   if (!data) return null
 
-  return <PitcherBreakdown data={data} accentColor="#3D405B" label="Pitcher Spotlight" />
+  return (
+    <div>
+      <div className="rule-head"><h2>Last Night&apos;s Best Start</h2></div>
+      <PitcherBreakdown data={data} accentColor="#3D405B" label="Pitcher Spotlight" />
+    </div>
+  )
 }

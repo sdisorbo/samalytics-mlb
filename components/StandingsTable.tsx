@@ -28,58 +28,20 @@ function pct(n: number) {
   return `${rounded}%`
 }
 
-// ── Color interpolation utilities ────────────────────────────────────────────
+// ── Heat shading: one hue, darker is higher ──────────────────────────────────
 
-function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16)
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+function heat(share: number): { backgroundColor?: string; color?: string } {
+  if (share <= 0) return {}
+  const a = Math.min(share, 1) * 0.75
+  return { backgroundColor: `rgba(var(--heat), ${a})`, ...(a > 0.45 && { color: '#fff' }) }
 }
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')
-}
-
-function lerpColor(c1: string, c2: string, t: number): string {
-  const [r1, g1, b1] = hexToRgb(c1)
-  const [r2, g2, b2] = hexToRgb(c2)
-  return rgbToHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t)
-}
-
-function interpolateScale(colors: string[], t: number): string {
-  const clamped = Math.max(0, Math.min(1, t))
-  const segments = colors.length - 1
-  const segment = Math.min(Math.floor(clamped * segments), segments - 1)
-  const localT = (clamped * segments) - segment
-  return lerpColor(colors[segment], colors[segment + 1], localT)
-}
-
-const TURQ_SCALE = ['#CFE8E8', '#8EC6C8', '#5BAEB3', '#3C999E']
-const PINK_SCALE = ['#F3D6DB', '#E5A8B5', '#C96E85', '#9B405A']
-
-// ── Playoff bar color (smooth pink→turquoise) ───────────────────────────────
 
 function probBarColor(p: number): string {
-  if (p <= 0.5) {
-    // 0→0.5: dark pink → light pink
-    return interpolateScale(['#9B405A', '#C96E85', '#E5A8B5', '#F3D6DB'], p / 0.5)
-  }
-  // 0.5→1.0: light turquoise → dark turquoise
-  return interpolateScale(TURQ_SCALE, (p - 0.5) / 0.5)
+  return `rgba(var(--heat), ${0.25 + 0.75 * p})`
 }
 
-function winStageStyleSmooth(value: number, median: number, max: number): { backgroundColor?: string; color?: string } {
-  if (value === 0) return {}
-  if (Math.abs(value - median) < 0.005) return {} // very close to median = white
-
-  if (value > median) {
-    // Above median → turquoise scale
-    const t = Math.min((value - median) / (max - median), 1)
-    return { backgroundColor: interpolateScale(TURQ_SCALE, t), color: '#1a1a1a' }
-  } else {
-    // Below median → pink scale
-    const t = Math.min((median - value) / median, 1)
-    return { backgroundColor: interpolateScale(PINK_SCALE, t), color: '#1a1a1a' }
-  }
+function winStageStyleSmooth(value: number, _median: number, max: number) {
+  return heat(max ? value / max : 0)
 }
 
 function EloChange({ val }: { val: number }) {

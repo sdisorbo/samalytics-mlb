@@ -1,23 +1,9 @@
 import type { Metadata } from 'next'
-import { Inter, Orbitron } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import Nav from '@/components/Nav'
 import PinMode from '@/components/PinMode'
 import { isAdmin } from '@/lib/adminAuth'
 import './globals.css'
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-})
-
-const orbitron = Orbitron({
-  subsets: ['latin'],
-  variable: '--font-orbitron',
-  weight: ['700', '900'],
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   title: 'Samalytics | MLB Engine',
@@ -31,7 +17,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const admin = await isAdmin()
   return (
-    <html lang="en" className={`${inter.variable} ${orbitron.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `
           (function() {

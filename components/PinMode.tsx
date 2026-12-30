@@ -260,6 +260,8 @@ export default function PinMode() {
   const path = usePathname();
   const [phase, setPhase] = useState<Phase>({ name: "off" });
   const startedAt = useRef(0);
+  const [slot, setSlot] = useState<Element | null>(null); // header spot for the crosshair
+  useEffect(() => setSlot(document.getElementById("pin-slot")), []);
   const toggle = useRef<HTMLButtonElement>(null);
 
   // leaving the page, or switching the mode off, drops anything half done
@@ -294,10 +296,10 @@ export default function PinMode() {
     return () => clearTimeout(t);
   }, [phase.name]);
 
-  if (!enabled) return null;
+  if (!enabled || !slot) return null;
   return (
     <>
-      <button
+      {createPortal(<button
         ref={toggle}
         type="button"
         data-pin-ui
@@ -314,7 +316,7 @@ export default function PinMode() {
           <circle cx="12" cy="12" r="7" />
           <path d="M12 1.5v7M12 15.5v7M1.5 12h7M15.5 12h7" />
         </svg>
-      </button>
+      </button>, slot)}
       {phase.name === "selecting" && <Selector toggle={toggle} onCancel={cancel} onBox={(box) => setPhase({ name: "typing", pin: pinTo(box) })} />}
       {phase.name === "typing" && (
         <Composer

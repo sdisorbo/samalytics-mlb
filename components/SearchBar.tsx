@@ -82,7 +82,7 @@ export default function SearchBar() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-538-bg transition-colors text-538-muted hover:text-538-text"
+        className="w-8 h-8 md:w-72 md:h-9 flex items-center justify-center md:justify-start gap-2 md:px-3 md:border md:border-538-text text-538-muted hover:text-538-text"
         aria-label="Search teams and players"
         title="Search (⌘K)"
       >
@@ -90,6 +90,7 @@ export default function SearchBar() {
           <circle cx="11" cy="11" r="8" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
+        <span className="hidden md:inline text-sm">Search teams and players</span>
       </button>
 
       {open && (
