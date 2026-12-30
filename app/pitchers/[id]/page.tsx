@@ -1,5 +1,6 @@
 'use client'
 
+import PitcherGames from '@/components/PitcherGames'
 import ZoneChart, { type ZoneCell, type StatKey } from '@/components/charts/ZoneChart'
 import { exportSvgCard } from '@/lib/exportSvgCard'
 import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
@@ -1138,6 +1139,9 @@ export default function PitcherPage({ params }: { params: { id: string } }) {
           ) : pitchMixLoading ? (
             <p className="text-[9px] text-538-muted">Loading pitch sequencing data…</p>
           ) : null}
+
+          {/* Any single game, start to finish */}
+          {gameRarData.length > 0 && <PitcherGames key={`${pitcherId}-${season}`} games={gameRarData} pitcherId={pitcherId} />}
 
           {/* Zone grid + totals */}
           <div className="bg-surface border border-538-border rounded-xl p-5">

@@ -15,8 +15,9 @@ export async function GET(req: Request) {
     const starter  = starters.find(s => s.pitcherId === pitcherId)
     if (!starter) return NextResponse.json(null)
 
-    // Format date from the gamePk date via schedule (fall back to today if unavailable)
-    const dateDisplay = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+    // the caller knows the game's date; fall back to today if it did not send one
+    const date = searchParams.get('date')
+    const dateDisplay = (date ? new Date(`${date}T12:00:00`) : new Date()).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
 
     const breakdown = await fetchGameBreakdown(
       gamePk,

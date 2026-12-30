@@ -95,3 +95,7 @@ export function teamLogoUrl(abbr: string): string {
   if (!id) return ''
   return `https://www.mlbstatic.com/team-logos/${id}.svg`
 }
+
+export function teamAbbrById(id: number | undefined): string {
+  return Object.keys(TEAM_IDS).find(k => TEAM_IDS[k] === id) ?? ''
+}

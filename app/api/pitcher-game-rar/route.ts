@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { teamAbbrById } from '@/lib/teamColors'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
   const splits = (data.stats?.[0]?.splits ?? []) as Array<{
     date?: string
     game?: { gamePk?: number }
-    opponent?: { abbreviation?: string }
+    opponent?: { id?: number; abbreviation?: string }
     stat?: { inningsPitched?: string; earnedRuns?: number; strikeOuts?: number }
   }>
 
@@ -42,7 +43,7 @@ export async function GET(req: NextRequest) {
     return {
       date: s.date ?? '',
       gamePk: s.game?.gamePk ?? 0,
-      opp: s.opponent?.abbreviation ?? '',
+      opp: s.opponent?.abbreviation ?? teamAbbrById(s.opponent?.id),
       ip: s.stat?.inningsPitched ?? '0',
       er,
       k: s.stat?.strikeOuts ?? 0,
