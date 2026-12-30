@@ -33,8 +33,7 @@ export default function PitcherSpotlight() {
 
   return (
     <div>
-      <div className="rule-head"><h2>Last Night&apos;s Best Start</h2></div>
-      <PitcherBreakdown data={data} accentColor="#3D405B" label="Pitcher Spotlight" />
+      <PitcherBreakdown data={data} label="Last Night&apos;s Best Start" />
     </div>
   )
 }

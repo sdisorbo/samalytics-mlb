@@ -1,9 +1,9 @@
 'use client'
 
 import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
-import { useState } from 'react'
 import Link from 'next/link'
 import type { GameBreakdown } from '@/lib/pitcherGame'
+import { CopyButton, Stats, ordinal, shade } from '@/components/player/parts'
 
 // ── Types re-exported for consumers ──────────────────────────────────────────
 
@@ -95,238 +95,87 @@ function diamond(cx: number, cy: number, r: number) {
   return `${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}`
 }
 
-// ── Percentile Gauge ──────────────────────────────────────────────────────────
+// ── On-screen pieces ──────────────────────────────────────────────────────────
 
-function PercentileGauge({ percentile }: { percentile: number }) {
-  const size = 120, sw = 10, r = (size - sw) / 2, cx = size / 2, cy = size / 2
-  const start = 150, total = 240, fill = (percentile / 100) * total
-  const color = percentileColor(percentile)
-  function polar(deg: number) {
-    const rad = (deg * Math.PI) / 180
-    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
-  }
-  function arc(s: number, e: number) {
-    const a = polar(s), b = polar(e)
-    return `M ${a.x} ${a.y} A ${r} ${r} 0 ${e - s > 180 ? 1 : 0} 1 ${b.x} ${b.y}`
-  }
+const HIGH = 'rgb(var(--high))', LOW = 'rgb(var(--low))', INK = 'var(--color-text)', PAPER = 'var(--color-surface)'
+const HITS: PitchResult[] = ['single', 'double', 'triple', 'home_run']
+const KEY: [PitchResult, string][] = [['swinging_strike', 'Whiff'], ['called_strike', 'Called strike'], ['out', 'Out in play'], ['single', 'Hit'], ['foul', 'Foul'], ['ball', 'Ball']]
+
+// one mark per result: green good for the pitcher, purple a hit, grey nothing happened
+function Mark({ result, x, y, r = 5, title }: { result: PitchResult; x: number; y: number; r?: number; title?: string }) {
+  const tip = title ? <title>{title}</title> : null
+  if (HITS.includes(result)) return <polygon points={diamond(x, y, r * 1.45)} style={{ fill: LOW, stroke: INK }} strokeWidth={1}>{tip}</polygon>
+  const style =
+    result === 'swinging_strike' ? { fill: HIGH, stroke: INK, strokeWidth: 1 } :
+    result === 'called_strike'   ? { fill: PAPER, stroke: HIGH, strokeWidth: 2.25 } :
+    result === 'out'             ? { fill: INK, stroke: PAPER, strokeWidth: 0.75 } :
+    result === 'foul'            ? { fill: 'var(--color-muted)', opacity: 0.55 } :
+                                   { fill: 'none', stroke: 'var(--color-muted)', strokeWidth: 1, opacity: 0.7 }
+  return <circle cx={x} cy={y} r={r} style={style}>{tip}</circle>
+}
+
+function ZonePlot({ pitches, width, r }: { pitches: GameBreakdown['pitches']; width: number; r: number }) {
+  const W = 240, H = 280, map = makeSVGMapper(W, H), z = szCorners(W, H)
+  const w = z.right - z.left, h = z.bottom - z.top
+  // hits drawn last so they are never hidden
+  const ordered = RESULT_LAYERS.flatMap(layer => pitches.filter(p => p.result === layer))
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0">
-      <path d={arc(start, start + total)} fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" className="text-538-border" />
-      {fill > 2 && <path d={arc(start, start + fill)} fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" />}
-      <text x={cx} y={cy - 4} textAnchor="middle" dominantBaseline="middle" fontSize="26" fontWeight="900" fill={color} fontFamily="'Orbitron', sans-serif">{percentile}</text>
-      <text x={cx} y={cy + 16} textAnchor="middle" fontSize="7" fontWeight="700" fill="#6B7280" letterSpacing="2" fontFamily="sans-serif">PERCENTILE</text>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: width, display: 'block' }} role="img" aria-label="Pitch locations">
+      <rect x={z.left} y={z.top} width={w} height={h} fill="none" style={{ stroke: INK }} strokeWidth={1.5} />
+      {[1, 2].map(i => (
+        <g key={i} style={{ stroke: 'var(--color-border)' }}>
+          <line x1={z.left} x2={z.right} y1={z.top + (h / 3) * i} y2={z.top + (h / 3) * i} />
+          <line y1={z.top} y2={z.bottom} x1={z.left + (w / 3) * i} x2={z.left + (w / 3) * i} />
+        </g>
+      ))}
+      <polygon points={`${W / 2 - 24},${H - 16} ${W / 2 + 24},${H - 16} ${W / 2 + 24},${H - 9} ${W / 2},${H - 2} ${W / 2 - 24},${H - 9}`} fill="none" style={{ stroke: 'var(--color-muted)' }} />
+      {ordered.map((p, i) => {
+        const { x, y } = map(p.x, p.z)
+        return <Mark key={i} result={p.result} x={x} y={y} r={r} title={`${p.name}: ${p.result.replace(/_/g, ' ')}`} />
+      })}
     </svg>
   )
 }
 
-// ── Pitch Heatmap ─────────────────────────────────────────────────────────────
-
-const MW = 240, MH = 280
-const toSVGMain = makeSVGMapper(MW, MH)
-const SZ_MAIN = szCorners(MW, MH)
-
-function PitchHeatmap({ pitches, pitchMix }: { pitches: GameBreakdown['pitches']; pitchMix: GameBreakdown['pitchMix'] }) {
-  const visible = new Set(pitchMix.slice(0, 6).map(p => p.type))
+function Legend() {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-538-muted">Pitch Location</div>
-      <div className="flex gap-4 items-start">
-        <svg width={MW} height={MH} viewBox={`0 0 ${MW} ${MH}`} className="rounded shrink-0">
-          <rect width={MW} height={MH} fill="#0F172A" rx="4" />
-          <line x1={MW / 2} y1={MH - 8} x2={MW / 2} y2={MH - 3} stroke="#475569" strokeWidth="1.5" />
-          <rect x={SZ_MAIN.left} y={SZ_MAIN.top} width={SZ_MAIN.right - SZ_MAIN.left} height={SZ_MAIN.bottom - SZ_MAIN.top} fill="none" stroke="#475569" strokeWidth="1.5" strokeDasharray="4 2" />
-          {[1, 2].map(i => (
-            <g key={i}>
-              <line x1={SZ_MAIN.left} y1={SZ_MAIN.top + ((SZ_MAIN.bottom - SZ_MAIN.top) / 3) * i} x2={SZ_MAIN.right} y2={SZ_MAIN.top + ((SZ_MAIN.bottom - SZ_MAIN.top) / 3) * i} stroke="#334155" strokeWidth="0.6" />
-              <line x1={SZ_MAIN.left + ((SZ_MAIN.right - SZ_MAIN.left) / 3) * i} y1={SZ_MAIN.top} x2={SZ_MAIN.left + ((SZ_MAIN.right - SZ_MAIN.left) / 3) * i} y2={SZ_MAIN.bottom} stroke="#334155" strokeWidth="0.6" />
-            </g>
-          ))}
-          {RESULT_LAYERS.map(layer =>
-            pitches.filter(p => p.result === layer && visible.has(p.type)).map((p, i) => {
-              const { x, y } = toSVGMain(p.x, p.z)
-              const isK  = layer === 'swinging_strike'
-              const isHit = layer === 'single' || layer === 'double' || layer === 'triple' || layer === 'home_run'
-              if (isHit) {
-                return <polygon key={`${layer}-${i}`} points={diamond(x, y, 5.5)} fill={RESULT_COLOR[layer]} stroke="#C9A22A" strokeWidth="1.6" opacity={0.97} />
-              }
-              return (
-                <circle key={`${layer}-${i}`} cx={x} cy={y}
-                  r={isK ? 4 : 3.2}
-                  fill={p.color}
-                  opacity={layer === 'ball' ? 0.28 : layer === 'foul' ? 0.45 : 0.88}
-                  stroke={isK ? '#C9A22A' : 'none'}
-                  strokeWidth={isK ? 1.4 : 0}
-                />
-              )
-            })
-          )}
-        </svg>
-        <div className="flex flex-col gap-1.5 pt-1 text-[10px] text-538-muted">
-          <div className="text-[9px] font-semibold uppercase tracking-widest mb-0.5">Pitch type</div>
-          {pitchMix.slice(0, 6).map(p => (
-            <div key={p.type} className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: p.color }} />
-              <span className="whitespace-nowrap">{p.name}</span>
-            </div>
-          ))}
-          <div className="mt-2 flex flex-col gap-1 text-[9px] border-t border-538-border/50 pt-2">
-            <div className="text-[9px] font-semibold uppercase tracking-widest mb-0.5">Result</div>
-            {[
-              { result: 'swinging_strike' as const, label: 'Swinging K', ring: true },
-              { result: 'called_strike'   as const, label: 'Called K',   ring: false },
-              { result: 'out'             as const, label: 'Out',         ring: false },
-              { result: 'foul'            as const, label: 'Foul',        ring: false },
-              { result: 'ball'            as const, label: 'Ball',        ring: false },
-            ].map(({ result, label, ring }) => (
-              <div key={result} className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full shrink-0 border-2" style={{ backgroundColor: RESULT_COLOR[result], borderColor: ring ? '#C9A22A' : RESULT_COLOR[result] }} />
-                <span>{label}{ring ? ' (gold ring)' : ''}</span>
-              </div>
-            ))}
-            {[
-              { result: 'single' as const, label: '1B' },
-              { result: 'double' as const, label: '2B' },
-              { result: 'triple' as const, label: '3B' },
-              { result: 'home_run' as const, label: 'HR' },
-            ].map(({ result, label }) => (
-              <div key={result} className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rotate-45 shrink-0 border-2" style={{ backgroundColor: RESULT_COLOR[result], borderColor: '#C9A22A' }} />
-                <span>{label} (diamond)</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-538-muted">
+      {KEY.map(([result, label]) => (
+        <span key={result} className="inline-flex items-center gap-1.5">
+          <svg width="14" height="14" viewBox="0 0 14 14"><Mark result={result} x={7} y={7} r={4.5} /></svg>{label}
+        </span>
+      ))}
     </div>
   )
 }
 
-// ── Overall zone grid ─────────────────────────────────────────────────────────
-
-function ZoneGrid({ pitches }: { pitches: GameBreakdown['pitches'] }) {
+function PitchTable({ data }: { data: GameBreakdown }) {
+  const top = Math.max(...data.pitchMix.map(p => p.pct), 1)
   return (
-    <div className="flex flex-col gap-2 shrink-0">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-538-muted">Strike Rate · All</div>
-      <div className="grid grid-cols-3 gap-0.5 w-[108px]">
-        {ZONES.map((_, i) => {
-          const { total, strikes, contact } = classifyZone(pitches, i)
-          return (
-            <div key={i} className="h-9 flex flex-col items-center justify-center rounded-sm" style={{ backgroundColor: zoneCellBg(strikes, contact, total) }}>
-              {total > 0 ? (
-                <>
-                  <span className="text-[11px] font-bold text-white leading-none">{Math.round((strikes / total) * 100)}%</span>
-                  <span className="text-[8px] text-white/60">{total}p</span>
-                </>
-              ) : <span className="text-[9px] text-538-muted">—</span>}
-            </div>
-          )
-        })}
-      </div>
-      <div className="flex gap-2 text-[8px] text-538-muted">
-        <span className="flex items-center gap-0.5"><span className="inline-block w-2 h-2 rounded-sm" style={{ background: TEAL_STRONG }} /> K</span>
-        <span className="flex items-center gap-0.5"><span className="inline-block w-2 h-2 rounded-sm" style={{ background: PINK_STRONG }} /> Hit</span>
-      </div>
-      <span className="text-[8px] text-538-muted">Catcher&apos;s view</span>
-    </div>
-  )
-}
-
-// ── Per-pitch-type mini zones ─────────────────────────────────────────────────
-
-const MINI_W = 130, MINI_H = 152
-const toSVGMini = makeSVGMapper(MINI_W, MINI_H)
-const SZ_MINI  = szCorners(MINI_W, MINI_H)
-
-function MiniZone({ pitches, label, usagePct }: { pitches: GameBreakdown['pitches']; label: string; usagePct: number }) {
-  const ks    = pitches.filter(p => p.result === 'swinging_strike' || p.result === 'called_strike').length
-  const hits  = pitches.filter(p => p.result === 'single' || p.result === 'double' || p.result === 'triple' || p.result === 'home_run').length
-  const outs  = pitches.filter(p => p.result === 'out').length
-  const balls = pitches.filter(p => p.result === 'ball').length
-  const fouls = pitches.filter(p => p.result === 'foul').length
-
-  return (
-    <div className="flex flex-col items-center gap-1.5">
-      <div className="text-[10px] font-semibold text-538-text text-center leading-tight">
-        {label}<span className="ml-1 text-538-muted font-normal">({usagePct}%)</span>
-      </div>
-      <svg width={MINI_W} height={MINI_H} viewBox={`0 0 ${MINI_W} ${MINI_H}`} className="rounded">
-        <rect width={MINI_W} height={MINI_H} fill="#0F172A" rx="3" />
-        <rect x={SZ_MINI.left} y={SZ_MINI.top} width={SZ_MINI.right - SZ_MINI.left} height={SZ_MINI.bottom - SZ_MINI.top} fill="none" stroke="#475569" strokeWidth="1" strokeDasharray="3 2" />
-        {[1, 2].map(i => (
-          <g key={i}>
-            <line x1={SZ_MINI.left} y1={SZ_MINI.top + ((SZ_MINI.bottom - SZ_MINI.top) / 3) * i} x2={SZ_MINI.right} y2={SZ_MINI.top + ((SZ_MINI.bottom - SZ_MINI.top) / 3) * i} stroke="#1E293B" strokeWidth="0.7" />
-            <line x1={SZ_MINI.left + ((SZ_MINI.right - SZ_MINI.left) / 3) * i} y1={SZ_MINI.top} x2={SZ_MINI.left + ((SZ_MINI.right - SZ_MINI.left) / 3) * i} y2={SZ_MINI.bottom} stroke="#1E293B" strokeWidth="0.7" />
-          </g>
-        ))}
-        <line x1={MINI_W / 2} y1={MINI_H - 5} x2={MINI_W / 2} y2={MINI_H - 2} stroke="#475569" strokeWidth="1" />
-        {RESULT_LAYERS.filter(l => l !== 'single' && l !== 'double' && l !== 'triple' && l !== 'home_run').map(layer =>
-          pitches.filter(p => p.result === layer).map((p, i) => {
-            const { x, y } = toSVGMini(p.x, p.z)
-            const isK = layer === 'swinging_strike'
+    <div className="overflow-x-auto">
+      <table className="data-table">
+        <thead>
+          <tr><th className="text-left">Pitch</th><th className="text-left">Thrown</th><th className="text-right">Strike%</th><th className="text-right">Whiffs</th><th className="text-right">Hits</th></tr>
+        </thead>
+        <tbody>
+          {data.pitchMix.slice(0, 6).map(m => {
+            const thrown = data.pitches.filter(p => p.type === m.type)
+            const whiffs = thrown.filter(p => p.result === 'swinging_strike').length
+            const hits = thrown.filter(p => HITS.includes(p.result)).length
+            const strikes = thrown.length ? thrown.filter(p => p.result !== 'ball').length / thrown.length : null
             return (
-              <circle key={`${layer}-${i}`} cx={x} cy={y}
-                r={isK ? 3.8 : 2.8}
-                fill={RESULT_COLOR[layer]}
-                opacity={layer === 'ball' ? 0.38 : layer === 'foul' ? 0.55 : 0.88}
-                stroke={isK ? '#C9A22A' : 'none'}
-                strokeWidth={isK ? 1.4 : 0}
-              />
+              <tr key={m.type}>
+                <td style={{ fontFamily: 'var(--font-sans)' }}><span className="inline-block w-2.5 h-2.5 rounded-full mr-2" style={{ background: m.color }} />{m.name}</td>
+                <td><span className="inline-block h-2.5 align-middle mr-1.5" style={{ width: 70 * (m.pct / top), background: 'var(--color-text)' }} />{m.pct}%</td>
+                <td className="text-right" style={strikes != null ? { background: shade((strikes - 0.64) / 0.2) } : undefined}>{strikes != null ? `${Math.round(strikes * 100)}%` : '—'}</td>
+                <td className="text-right" style={whiffs ? { background: shade(whiffs / 6) } : undefined}>{whiffs}</td>
+                <td className="text-right" style={hits ? { background: shade(-hits / 3) } : undefined}>{hits}</td>
+              </tr>
             )
-          })
-        )}
-        {(['single', 'double', 'triple', 'home_run'] as const).map(layer =>
-          pitches.filter(p => p.result === layer).map((p, i) => {
-            const { x, y } = toSVGMini(p.x, p.z)
-            return <polygon key={`${layer}-${i}`} points={diamond(x, y, 6)} fill={RESULT_COLOR[layer]} stroke="#C9A22A" strokeWidth="1.8" opacity={0.97} />
-          })
-        )}
-      </svg>
-      <div className="text-[9px] text-538-muted text-center tabular-nums">
-        <span style={{ color: RESULT_COLOR.swinging_strike }}>{ks}K</span>
-        {' · '}<span style={{ color: RESULT_COLOR.out }}>{outs} out</span>
-        {' · '}<span style={{ color: RESULT_COLOR.ball }}>{balls} ball</span>
-        {' · '}<span style={{ color: RESULT_COLOR.foul }}>{fouls} foul</span>
-        {hits > 0 && <> · <span style={{ color: RESULT_COLOR.single, fontWeight: 700 }}>{hits} hit{hits > 1 ? 's' : ''} ◆</span></>}
-      </div>
-    </div>
-  )
-}
-
-function PitchTypeZones({ pitches, pitchMix }: { pitches: GameBreakdown['pitches']; pitchMix: GameBreakdown['pitchMix'] }) {
-  if (!pitchMix.length) return null
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-3">
-        <div className="text-[10px] font-bold uppercase tracking-widest text-538-muted">Zone Profile by Pitch Type</div>
-        <div className="flex-1 h-px bg-538-border" />
-      </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[9px] text-538-muted">
-        <span className="flex items-center gap-1"><span className="inline-block w-2.5 h-2.5 rounded-full border-2" style={{ backgroundColor: RESULT_COLOR.swinging_strike, borderColor: '#C9A22A' }} /> Swinging K</span>
-        <span className="flex items-center gap-1"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: RESULT_COLOR.called_strike }} /> Called K</span>
-        <span className="flex items-center gap-1"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: RESULT_COLOR.out }} /> Out</span>
-        <span className="flex items-center gap-1"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: RESULT_COLOR.foul }} /> Foul</span>
-        <span className="flex items-center gap-1"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: RESULT_COLOR.ball }} /> Ball</span>
-        {(['single', 'double', 'triple', 'home_run'] as const).map(r => (
-          <span key={r} className="flex items-center gap-1"><span className="inline-block w-2.5 h-2.5 rotate-45 border-2" style={{ backgroundColor: RESULT_COLOR[r], borderColor: '#C9A22A' }} /> {r === 'single' ? '1B' : r === 'double' ? '2B' : r === 'triple' ? '3B' : 'HR'}</span>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-5">
-        {pitchMix.slice(0, 6).map(pm => (
-          <MiniZone key={pm.type} pitches={pitches.filter(p => p.type === pm.type)} label={pm.name} usagePct={pm.pct} />
-        ))}
-      </div>
-    </div>
-  )
-}
-
-// ── Stat Box ──────────────────────────────────────────────────────────────────
-
-function StatBox({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="flex flex-col items-center bg-538-border/20 rounded-lg px-3 py-2 min-w-[52px]">
-      <span className="text-[10px] font-bold uppercase tracking-widest text-538-muted">{label}</span>
-      <span className="text-xl font-black text-538-text tabular-nums leading-tight">{value}</span>
-      {sub && <span className="text-[9px] text-538-muted">{sub}</span>}
+          })}
+        </tbody>
+      </table>
+      <p className="text-[11px] text-538-muted mt-2">Strike% counts every pitch that was not a ball, shaded against a typical 64%.</p>
     </div>
   )
 }
@@ -588,119 +437,75 @@ async function exportBreakdownImage(data: GameBreakdown) {
 
 interface Props {
   data: GameBreakdown
-  accentColor?: string
   label?: string
 }
 
-export default function PitcherBreakdown({ data, accentColor = '#3D405B', label = 'Pitcher Spotlight' }: Props) {
-  const [copying, setCopying] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const opsColor = data.ops < 0.600 ? '#3C999E' : data.ops < 0.750 ? '#C9A22A' : '#9B405A'
-
+export default function PitcherBreakdown({ data, label = 'Pitcher Spotlight' }: Props) {
+  const pct = data.percentile
   return (
-    <div className="bg-surface border border-538-border rounded-xl overflow-hidden">
-      <div className="h-1 w-full" style={{ backgroundColor: accentColor }} />
-
-      <div className="p-4 space-y-5">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: accentColor }}>
-            {label}
-          </span>
-          <span className="text-[11px] text-538-muted">{data.gameDate}</span>
+    <div className="space-y-5">
+      <div className="rule-head">
+        <div>
+          <h2>{label}</h2>
+          <p className="text-[13px] text-538-muted mt-0.5">{data.gameDate} · {data.pitcherName}, {data.pitcherTeamAbbr} vs {data.opponentAbbr} · {data.gameResult}</p>
         </div>
+        <CopyButton onCopy={() => exportBreakdownImage(data)} />
+      </div>
 
-        {/* Top: gauge/stats | heatmap/zone */}
-        <div className="flex flex-col lg:flex-row gap-5">
-          <div className="flex flex-col gap-4 lg:w-[340px] shrink-0">
-            <div className="flex items-center gap-4">
-              <PercentileGauge percentile={data.percentile} />
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <img src={logoUrl(data.pitcherTeamAbbr)} alt={data.pitcherTeamAbbr} width={22} height={22} className="object-contain shrink-0" />
-                  <span className="text-xs font-semibold text-538-muted uppercase tracking-wider">{data.pitcherTeamAbbr} vs {data.opponentAbbr}</span>
-                  <span className="text-[10px] text-538-muted tabular-nums">{data.gameResult}</span>
-                </div>
-                <h3 className="font-bold text-lg text-538-text leading-tight">{data.pitcherName}</h3>
-                <div className="flex gap-3 flex-wrap text-[10px] text-538-muted">
-                  <span>ERA <span className="font-semibold text-538-text">{data.seasonEra != null ? data.seasonEra.toFixed(2) : '—'}</span></span>
-                  <span>ERA%ile <span className="font-semibold" style={{ color: percentileColor(data.eraPercentile) }}>{data.eraPercentile}</span></span>
-                  <span>K/9%ile <span className="font-semibold" style={{ color: percentileColor(data.k9Percentile) }}>{data.k9Percentile}</span></span>
-                </div>
-              </div>
+      {/* headline number and where it falls among all starts */}
+      <div className="grid sm:grid-cols-[minmax(0,250px)_minmax(0,1fr)] gap-x-8 gap-y-3 items-center">
+        <div>
+          <p className="font-mono text-5xl font-semibold leading-none">{ordinal(pct)}</p>
+          <p className="caps mt-1">percentile start</p>
+          <div className="relative h-4 mt-3">
+            <span className="absolute inset-x-0 top-1/2 h-px bg-538-border" />
+            <span className="absolute inset-y-0 left-1/2 w-px" style={{ background: 'var(--color-text)' }} />
+            <span className="absolute top-1/2 w-[15px] h-[15px] rounded-full" style={{ left: `${Math.max(3, Math.min(97, pct))}%`, transform: 'translate(-50%,-50%)', border: '1px solid var(--color-text)', background: pct >= 67 ? HIGH : pct <= 33 ? LOW : PAPER }} />
+          </div>
+        </div>
+        <p className="text-base leading-relaxed">{data.blurb}</p>
+      </div>
+
+      <Stats items={[
+        { label: 'IP', value: data.ipDisplay },
+        { label: 'K', value: String(data.ks) },
+        { label: 'BB', value: String(data.bbs) },
+        { label: 'H', value: String(data.hits) },
+        { label: 'ER', value: String(data.er) },
+        { label: 'OPS vs', value: data.ops.toFixed(3) },
+        { label: 'Pitches', value: String(data.totalPitches) },
+        { label: 'Game score', value: String(data.gameScore) },
+      ]} />
+
+      {data.pitches.length > 0 ? (
+        <>
+          <div className="grid md:grid-cols-[320px_minmax(0,1fr)] gap-6 items-start">
+            <div>
+              <p className="caps mb-1">Every pitch · catcher&apos;s view</p>
+              <ZonePlot pitches={data.pitches} width={320} r={4.5} />
+              <Legend />
             </div>
-
-            <p className="text-sm text-538-muted leading-relaxed">{data.blurb}</p>
-
-            <div className="flex flex-wrap gap-2">
-              <StatBox label="IP" value={data.ipDisplay} />
-              <StatBox label="K"  value={String(data.ks)} />
-              <StatBox label="BB" value={String(data.bbs)} />
-              <StatBox label="H"  value={String(data.hits)} />
-              <StatBox label="ER" value={String(data.er)} />
-              <div className="flex flex-col items-center bg-538-border/20 rounded-lg px-3 py-2 min-w-[52px]">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-538-muted">OPS</span>
-                <span className="text-xl font-black tabular-nums leading-tight" style={{ color: opsColor }}>{data.ops.toFixed(3)}</span>
-                <span className="text-[9px] text-538-muted">against</span>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-538-muted">Pitch Mix</div>
-              {data.pitchMix.slice(0, 5).map(p => (
-                <div key={p.type} className="flex items-center gap-2">
-                  <span className="text-[10px] text-538-muted w-28 truncate">{p.name}</span>
-                  <div className="flex-1 h-2 rounded-full bg-538-border/30 overflow-hidden">
-                    <div className="h-full rounded-full" style={{ width: `${p.pct}%`, backgroundColor: p.color }} />
-                  </div>
-                  <span className="text-[10px] font-bold tabular-nums text-538-text w-8 text-right">{p.pct}%</span>
+            <PitchTable data={data} />
+          </div>
+          <div>
+            <p className="caps mb-2 border-b border-538-border pb-1">Where each pitch went</p>
+            <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}>
+              {data.pitchMix.slice(0, 6).map(m => (
+                <div key={m.type}>
+                  <p className="text-xs font-bold"><span className="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style={{ background: m.color }} />{m.name}</p>
+                  <ZonePlot pitches={data.pitches.filter(p => p.type === m.type)} width={180} r={5.5} />
                 </div>
               ))}
             </div>
           </div>
+        </>
+      ) : <p className="text-sm text-538-muted">Pitch location data unavailable.</p>}
 
-          <div className="flex flex-col sm:flex-row gap-5 flex-1 min-w-0">
-            {data.pitches.length > 0 ? (
-              <>
-                <PitchHeatmap pitches={data.pitches} pitchMix={data.pitchMix} />
-                <ZoneGrid pitches={data.pitches} />
-              </>
-            ) : (
-              <div className="flex items-center justify-center flex-1 text-sm text-538-muted">Pitch location data unavailable</div>
-            )}
-          </div>
-        </div>
-
-        {data.pitches.length > 0 && <PitchTypeZones pitches={data.pitches} pitchMix={data.pitchMix} />}
-
-        {/* Footer */}
-        <div className="pt-2 border-t border-538-border space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] text-538-muted tabular-nums">{data.totalPitches} pitches · Game Score {data.gameScore}</span>
-            <div className="flex items-center gap-3">
-              <button
-                className={`text-[11px] font-semibold px-2.5 py-1 rounded border transition-colors ${copied ? 'border-emerald-500 text-emerald-500' : 'border-538-border text-538-muted hover:text-538-text hover:border-538-text'}`}
-                onClick={async () => {
-                  if (copying) return
-                  setCopying(true)
-                  await exportBreakdownImage(data)
-                  setCopied(true); setCopying(false)
-                  setTimeout(() => setCopied(false), 2000)
-                }}
-              >
-                {copied ? '✓ Copied' : copying ? '…' : '⎘ Copy'}
-              </button>
-              <Link href={`/analysis/pitching/${data.pitcherTeamAbbr}`} className="text-xs font-semibold text-538-orange hover:underline">
-                {data.pitcherTeamAbbr} Pitching Analysis →
-              </Link>
-            </div>
-          </div>
-          <p className="text-[9px] text-538-muted leading-relaxed">
-            <span className="font-semibold">Percentile</span> maps the Bill James Game Score to the historical distribution of MLB starting outings.{' '}
-            <span className="font-semibold">Game Score</span> = 50 + (outs) + 2×(IP after 4th) + (K) − 2×(H) − (BB) − 4×(ER) − 2×(unearned R).
-            Average ≈ 50 · Quality start ≈ 60+ · Elite ≈ 75+.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-538-border pt-2">
+        <p className="text-[11px] text-538-muted max-w-2xl">
+          Percentile places the Bill James Game Score among MLB starts. Game Score = 50 + outs + 2×(innings after the 4th) + K − 2×H − BB − 4×ER − 2×unearned runs. About 50 is average, 75 or more is elite.
+        </p>
+        <Link href={`/analysis/pitching/${data.pitcherTeamAbbr}`} className="text-xs font-semibold text-538-orange hover:underline">{data.pitcherTeamAbbr} pitching analysis →</Link>
       </div>
     </div>
   )

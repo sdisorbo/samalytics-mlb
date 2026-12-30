@@ -26,7 +26,7 @@ export default function PitcherGames({ games, pitcherId }: { games: Game[]; pitc
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="caps">Game Breakdown</div>
+        <div className="caps">Choose a game</div>
         <select aria-label="Game" value={gamePk} onChange={e => setGamePk(Number(e.target.value))} className="text-sm border border-538-border bg-surface px-2 py-1.5">
           {[...games].reverse().map(g => (
             <option key={g.gamePk} value={g.gamePk}>{g.date} vs {g.opp}: {g.ip} IP, {g.er} ER, {g.k} K</option>
@@ -35,7 +35,7 @@ export default function PitcherGames({ games, pitcherId }: { games: Game[]; pitc
       </div>
       {state === 'loading' && <p className="text-sm text-538-muted">Loading game…</p>}
       {state === 'error' && <p className="text-sm text-538-muted">Could not load that game.</p>}
-      {state === 'ready' && data && <PitcherBreakdown data={data} accentColor="#3D405B" label="Game Breakdown" />}
+      {state === 'ready' && data && <PitcherBreakdown data={data} label="Game Breakdown" />}
     </div>
   )
 }

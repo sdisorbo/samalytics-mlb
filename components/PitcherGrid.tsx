@@ -21,7 +21,7 @@ function shade(p: Pitch, league: Record<string, number>) {
   return `rgba(var(${t >= 0 ? '--high' : '--low'}), ${(0.15 + 0.75 * Math.abs(t)).toFixed(2)})`
 }
 
-function MovementMap({ pitches, league }: { pitches: Pitch[]; league: Record<string, number> }) {
+export function MovementMap({ pitches, league }: { pitches: Pitch[]; league: Record<string, number> }) {
   const S = 220, C = S / 2, IN = (C - 14) / 22   // 22 inches from the middle to the edge
   const clamp = (v: number) => Math.max(-21, Math.min(21, v))
   const rule = { stroke: 'var(--color-border)' }, muted = { fill: 'var(--color-muted)' }

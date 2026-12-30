@@ -106,7 +106,7 @@ export function generateBlurb(
   const bbNote = bbs > 3 ? ` with ${bbs} walks issued` : ''
   const resultNote = gameResult.startsWith('W') ? 'picking up the win' :
     gameResult.startsWith('L') ? 'taking the loss' : 'in a no-decision'
-  return `${name} turned in a ${quality} ${percentile}th-percentile outing against ${opponentAbbr} — going ${ipDisplay} innings, striking out ${ksStr}${bbNote}, and allowing ${erStr} on ${pitchCount} pitches${bbNote ? '' : `, ${resultNote}`}.`
+  return `${name} turned in ${/^[aeio]/i.test(quality) ? 'an' : 'a'} ${quality} ${percentile}th-percentile outing against ${opponentAbbr} — going ${ipDisplay} innings, recording ${ksStr}${bbNote}, and allowing ${erStr} on ${pitchCount} pitches${bbNote ? '' : `, ${resultNote}`}.`
 }
 
 export async function fetchGameBreakdown(

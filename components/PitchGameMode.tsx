@@ -19,7 +19,7 @@ const PitchAnimation3D = dynamic(() => import('./PitchAnimation3D'), { ssr: fals
 const PITCH_COLORS: Record<string, string> = {
   FF: '#e63946', SI: '#c1121f', FC: '#f4a0a9', FT: '#ec9a9a',
   SL: '#457b9d', ST: '#6096ba', SV: '#2b4d6f', SW: '#264653',
-  CU: '#1d3557', KC: '#2a6f97',
+  CU: '#3a66a8', KC: '#2a6f97',
   CH: '#a8dadc', FS: '#74c0c3', FO: '#5aacb0', SC: '#3a8fa3',
   KN: '#7094a8', EP: '#b8c8d4',
 }
