@@ -1,18 +1,14 @@
 'use client'
 
+import ZoneChart, { type ZoneCell, type StatKey } from '@/components/charts/ZoneChart'
+import { exportSvgCard } from '@/lib/exportSvgCard'
 import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
 interface SeasonStats { era: number; whip: number; k9: number; bb9: number; wins: number; losses: number; ip: string }
-
-interface ZoneCell {
-  row: number; col: number; pa: number; ab: number; h: number; tb: number; bb: number
-  avg: number | null; slg: number | null; obp: number | null; ops: number | null
-  total_pitches: number; zone_pct: number | null; avg_rv: number | null
-}
 
 interface ZoneTotals { pa: number; ab: number; h: number; tb: number; bb: number; avg: number | null; slg: number | null; obp: number | null; ops: number | null }
 interface PitchTypeEntry { code: string; name: string; count: number; zones: ZoneCell[][] }
@@ -53,60 +49,15 @@ interface PitchMixData {
   eraByInning: Record<string, { runs: number; appearances: number }>
 }
 
-type StatKey = 'avg' | 'obp' | 'slg' | 'ops' | 'zone_pct' | 'avg_rv'
 
-// ── Color helpers ──────────────────────────────────────────────────────────────
-
-const TEAL = '#3C999E'; const PINK = '#9B405A'; const EMPTY_CELL = '#374151'
-function lerp(a: number, b: number, t: number) { return a + (b - a) * t }
-function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
-}
-function rgbToHex(r: number, g: number, b: number) {
-  return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')
-}
-function interpolateColor(t: number) {
-  const [tr, tg, tb] = hexToRgb(TEAL); const [pr, pg, pb] = hexToRgb(PINK)
-  return rgbToHex(lerp(tr, pr, t), lerp(tg, pg, t), lerp(tb, pb, t))
-}
-function buildColorMap(cells: ZoneCell[], key: StatKey) {
-  const values: { row: number; col: number; val: number }[] = []
-  for (const cell of cells) {
-    const val = (cell as unknown as Record<string, number | null>)[key]
-    if (val !== null && val !== undefined) values.push({ row: cell.row, col: cell.col, val })
-  }
-  if (!values.length) return new Map<string, string>()
-  const nums = values.map(v => v.val); const min = Math.min(...nums); const max = Math.max(...nums); const range = max - min
-  const map = new Map<string, string>()
-  for (const { row, col, val } of values) {
-    const t = range > 0 ? (val - min) / range : 0.5
-    map.set(`${row}-${col}`, interpolateColor(t))
-  }
-  return map
-}
+const chip = (on: boolean) => on
+  ? { backgroundColor: 'var(--color-text)', color: 'var(--color-surface)', border: '1px solid var(--color-text)' }
+  : { backgroundColor: 'transparent', color: 'var(--color-muted)', border: '1px solid var(--color-border)' }
 
 const STAT_TABS: { key: StatKey; label: string }[] = [
   { key: 'avg', label: 'AVG' }, { key: 'obp', label: 'OBP' }, { key: 'slg', label: 'SLG' },
   { key: 'ops', label: 'OPS' }, { key: 'zone_pct', label: 'Zone%' }, { key: 'avg_rv', label: 'Avg RV' },
 ]
-
-function formatStat(val: number | null, key: StatKey) {
-  if (val === null) return '-'
-  if (key === 'zone_pct') return `${Math.round(val * 100)}%`
-  if (key === 'avg_rv') return (val >= 0 ? '+' : '') + val.toFixed(2)
-  if (key === 'avg' || key === 'obp' || key === 'slg') return val.toFixed(3).replace(/^0/, '')
-  return val.toFixed(3)
-}
-
-function computeWeightedMean(zones: ZoneCell[][], key: StatKey) {
-  if (key === 'zone_pct') return null
-  let sumVal = 0, sumPa = 0
-  for (const row of zones) for (const cell of row) {
-    const val = (cell as unknown as Record<string, number | null>)[key]
-    if (val !== null && val !== undefined && cell.pa > 0) { sumVal += (val as number) * cell.pa; sumPa += cell.pa }
-  }
-  return sumPa > 0 ? sumVal / sumPa : null
-}
 
 // ── Canvas export helpers ──────────────────────────────────────────────────────
 
@@ -131,167 +82,7 @@ function canvasRoundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
   ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath()
 }
 
-async function exportZoneImage(opts: {
-  pitcherId: string; pitcherName: string; teamAbbr: string
-  activeStat: StatKey; selectedPitchType: string; pitchTypes: PitchTypeEntry[]
-  activeZones: ZoneCell[][]; colorMap: Map<string, string>; overall: number | null
-}) {
-  const { pitcherId, pitcherName, teamAbbr, activeStat, selectedPitchType, pitchTypes, activeZones, colorMap, overall } = opts
-
-  const SCALE = 2; const W = 360; const PAD = 16
-  const IMG_SIZE = 48; const HEADER_H = 72; const BADGE_H = 32
-  const GW = CELL_W * 5; const GH = CELL_H * 5
-  const H = PAD + HEADER_H + BADGE_H + GH + 56 + PAD
-
-  const canvas = document.createElement('canvas')
-  canvas.width = W * SCALE; canvas.height = H * SCALE
-  const ctx = canvas.getContext('2d')!; ctx.scale(SCALE, SCALE)
-
-  // Background
-  ctx.fillStyle = '#0D1117'; ctx.fillRect(0, 0, W, H)
-
-  // Load headshot + team logo
-  const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
-  const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadHeadshot(pitcherId),
-    loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
-    loadImg('/logo.png'),
-  ])
-
-  // ── Header ──
-  const hY = PAD + (HEADER_H - IMG_SIZE) / 2
-  // Headshot (clipped circle, aspect-ratio preserved — object-fit:cover)
-  if (headshotImg) {
-    const ar = headshotImg.naturalWidth / headshotImg.naturalHeight
-    let dw, dh, dx, dy
-    if (ar >= 1) { dh = IMG_SIZE; dw = IMG_SIZE * ar; dx = PAD - (dw - IMG_SIZE) / 2; dy = hY }
-    else          { dw = IMG_SIZE; dh = IMG_SIZE / ar; dx = PAD; dy = hY - (dh - IMG_SIZE) / 2 }
-    ctx.save(); ctx.beginPath()
-    ctx.arc(PAD + IMG_SIZE / 2, hY + IMG_SIZE / 2, IMG_SIZE / 2, 0, Math.PI * 2); ctx.clip()
-    ctx.drawImage(headshotImg, dx, dy, dw, dh); ctx.restore()
-  } else {
-    ctx.fillStyle = '#3D405B'; ctx.beginPath()
-    ctx.arc(PAD + IMG_SIZE / 2, hY + IMG_SIZE / 2, IMG_SIZE / 2, 0, Math.PI * 2); ctx.fill()
-  }
-  // Team logo
-  const lx = W - PAD - IMG_SIZE
-  if (logoImg) {
-    ctx.drawImage(logoImg, lx, hY, IMG_SIZE, IMG_SIZE)
-  } else {
-    ctx.fillStyle = '#374151'
-    canvasRoundRect(ctx, lx, hY, IMG_SIZE, IMG_SIZE, 6); ctx.fill()
-    ctx.fillStyle = '#9CA3AF'; ctx.font = 'bold 11px sans-serif'
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-    ctx.fillText(teamAbbr, lx + IMG_SIZE / 2, hY + IMG_SIZE / 2)
-  }
-  // Name + team
-  ctx.fillStyle = '#E6EDF3'; ctx.font = 'bold 15px sans-serif'
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.fillText(pitcherName, W / 2, PAD + HEADER_H / 2 - 9)
-  ctx.fillStyle = '#9CA3AF'; ctx.font = '11px sans-serif'
-  ctx.fillText(`${teamAbbr} · Pitcher`, W / 2, PAD + HEADER_H / 2 + 11)
-
-  // ── Badges ──
-  const badgeY = PAD + HEADER_H + 6
-  const pitchLabel = selectedPitchType === 'ALL' ? 'All Pitches' : (pitchTypes.find(p => p.code === selectedPitchType)?.name ?? selectedPitchType)
-  const statLabel = STAT_TABS.find(s => s.key === activeStat)?.label ?? activeStat
-
-  let bx = PAD
-  for (const label of [pitchLabel, statLabel]) {
-    ctx.font = 'bold 8px sans-serif'
-    const tw = ctx.measureText(label).width
-    const bw = tw + 12; const bh = 18
-    ctx.fillStyle = '#3D405B'; canvasRoundRect(ctx, bx, badgeY, bw, bh, 3); ctx.fill()
-    ctx.fillStyle = '#E6EDF3'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'
-    ctx.fillText(label, bx + 6, badgeY + 5)
-    bx += bw + 5
-  }
-  ctx.fillStyle = '#9CA3AF'; ctx.font = '8px sans-serif'
-  ctx.textAlign = 'right'; ctx.textBaseline = 'middle'
-  ctx.fillText('Last 40 games', W - PAD, badgeY + 9)
-
-  // ── Zone Grid ──
-  const gridTop = PAD + HEADER_H + BADGE_H + 4
-  const gridLeft = (W - GW) / 2
-
-  for (const rowCells of activeZones) {
-    for (const cell of rowCells) {
-      const color = colorMap.get(`${cell.row}-${cell.col}`) ?? EMPTY_CELL
-      const cx = gridLeft + cell.col * CELL_W; const cy = gridTop + cell.row * CELL_H
-      ctx.fillStyle = color; canvasRoundRect(ctx, cx + 1, cy + 1, CELL_W - 2, CELL_H - 2, 2); ctx.fill()
-      const statVal = (cell as unknown as Record<string, number | null>)[activeStat] as number | null
-      if (statVal !== null) {
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px monospace'
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-        ctx.fillText(formatStat(statVal, activeStat), cx + CELL_W / 2, cy + CELL_H / 2)
-      }
-    }
-  }
-  // Strike zone border
-  ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.5
-  ctx.strokeRect(gridLeft + SZ_X, gridTop + SZ_Y, SZ_W, SZ_H)
-
-  // ── View avg + Legend ──
-  const afterGrid = gridTop + GH + 8
-  if (overall !== null) {
-    ctx.fillStyle = '#9CA3AF'; ctx.font = '9px sans-serif'
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top'
-    ctx.fillText('View avg: ', gridLeft, afterGrid)
-    const lw = ctx.measureText('View avg: ').width
-    ctx.fillStyle = '#E6EDF3'; ctx.font = 'bold 9px monospace'
-    ctx.fillText(formatStat(overall, activeStat), gridLeft + lw, afterGrid)
-  }
-
-  const legendY = afterGrid + 16
-  const legendItems = [
-    { color: TEAL, label: activeStat === 'zone_pct' ? 'Less often thrown' : activeStat === 'avg_rv' ? 'Less RV allowed' : 'Better (lower)' },
-    { color: PINK, label: activeStat === 'zone_pct' ? 'More often thrown' : 'Worse (higher)' },
-    { color: EMPTY_CELL, label: 'No data' },
-  ]
-  let llx = gridLeft
-  for (const { color, label } of legendItems) {
-    ctx.fillStyle = color; canvasRoundRect(ctx, llx, legendY, 10, 10, 2); ctx.fill()
-    ctx.fillStyle = '#9CA3AF'; ctx.font = '8px sans-serif'
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top'
-    ctx.fillText(label, llx + 13, legendY + 1)
-    llx += 13 + ctx.measureText(label).width + 10
-  }
-
-  // Footer
-  const LOGO_H = 16
-  const LOGO_W = Math.round(LOGO_H * 989 / 623)
-  ctx.fillStyle = '#4B5563'; ctx.font = '8px sans-serif'
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top'
-  ctx.fillText("Catcher's view · inner box = strike zone", PAD, legendY + 16)
-  const wY = legendY + 14
-  if (siteLogoImg) {
-    ctx.drawImage(siteLogoImg, W - PAD - LOGO_W, wY, LOGO_W, LOGO_H)
-    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'
-    ctx.fillText('samalytics', W - PAD - LOGO_W - 4, wY + LOGO_H / 2)
-  } else {
-    ctx.textAlign = 'right'; ctx.textBaseline = 'top'
-    ctx.fillText('samalytics', W - PAD, legendY + 16)
-  }
-
-  // Copy or download
-  withPhotoCredit(canvas, pitcherId).toBlob(async blob => {
-    if (!blob) return
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
-    } catch {
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a'); a.href = url
-      a.download = `${pitcherName.replace(/\s+/g, '_')}_zone.png`; a.click()
-      URL.revokeObjectURL(url)
-    }
-  }, 'image/png')
-}
-
 // ── Zone Grid ──────────────────────────────────────────────────────────────────
-
-const CELL_W = 44; const CELL_H = 38
-const GRID_W = CELL_W * 5; const GRID_H = CELL_H * 5
-const SZ_X = CELL_W; const SZ_Y = CELL_H; const SZ_W = CELL_W * 3; const SZ_H = CELL_H * 3
 
 function ZoneGrid({ zones, pitchTypes, pitcherId, pitcherName, teamAbbr }: {
   zones: ZoneCell[][]; pitchTypes: PitchTypeEntry[]
@@ -299,21 +90,16 @@ function ZoneGrid({ zones, pitchTypes, pitcherId, pitcherName, teamAbbr }: {
 }) {
   const [activeStat, setActiveStat] = useState<StatKey>('avg')
   const [selectedPitchType, setSelectedPitchType] = useState<string>('ALL')
-  const [hovered, setHovered] = useState<{ row: number; col: number } | null>(null)
-  const [copying, setCopying] = useState(false)
+  const svg = useRef<SVGSVGElement>(null)
 
   const activeZones = selectedPitchType === 'ALL' ? zones : (pitchTypes.find(pt => pt.code === selectedPitchType)?.zones ?? zones)
-  const flatCells = activeZones.flat()
-  const colorMap = buildColorMap(flatCells, activeStat)
-  const overall = computeWeightedMean(activeZones, activeStat)
-
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 min-w-0 w-full sm:max-w-[440px]">
       <div className="flex items-center gap-1 overflow-x-auto pb-1">
         {[{ code: 'ALL', name: 'All', count: 0 }, ...pitchTypes].map(pt => (
           <button key={pt.code} onClick={() => setSelectedPitchType(pt.code)}
             className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded transition-colors whitespace-nowrap"
-            style={selectedPitchType===pt.code ? { backgroundColor: '#3D405B', color: '#fff' } : { backgroundColor: 'transparent', color: '#9CA3AF', border: '1px solid #374151' }}>
+            style={chip(selectedPitchType===pt.code)}>
             {pt.name}{pt.code !== 'ALL' && <span className="opacity-60"> ({pt.count})</span>}
           </button>
         ))}
@@ -324,61 +110,20 @@ function ZoneGrid({ zones, pitchTypes, pitcherId, pitcherName, teamAbbr }: {
           {STAT_TABS.map(({ key, label }) => (
             <button key={key} onClick={() => setActiveStat(key)}
               className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded transition-colors"
-              style={activeStat===key ? { backgroundColor: '#3D405B', color: '#fff' } : { backgroundColor: 'transparent', color: '#9CA3AF', border: '1px solid #374151' }}>
+              style={chip(activeStat===key)}>
               {label}
             </button>
           ))}
         </div>
         <button
-          onClick={async () => {
-            setCopying(true)
-            await exportZoneImage({ pitcherId, pitcherName, teamAbbr, activeStat, selectedPitchType, pitchTypes, activeZones, colorMap, overall })
-            setCopying(false)
-            setTimeout(() => setCopying(false), 1500)
-          }}
-          disabled={copying}
-          className="ml-auto text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded border transition-colors"
-          style={copying ? { color: '#4ADE80', borderColor: '#4ADE80' } : { color: '#9CA3AF', borderColor: '#374151' }}
+          onClick={() => svg.current && exportSvgCard(svg.current, { playerId: pitcherId, name: pitcherName, teamAbbr, subtitle: `${teamAbbr} · Pitcher · ${selectedPitchType === 'ALL' ? 'all pitches' : pitchTypes.find(p => p.code === selectedPitchType)?.name ?? selectedPitchType} · last 40 games`, fileName: `${pitcherName.replace(/\s+/g, '_')}_zone.png` })}
+          className="caps ml-auto px-2.5 py-0.5 border border-538-border"
         >
-          {copying ? '✓ Copied' : '⎘ Copy Image'}
+          ⎘ Copy Image
         </button>
       </div>
 
-      <div className="relative">
-        <svg width={GRID_W} height={GRID_H} viewBox={`0 0 ${GRID_W} ${GRID_H}`} style={{ display: 'block' }}>
-          {activeZones.map((rowCells, row) => rowCells.map((cell, col) => {
-            const k = `${row}-${col}`
-            const color = colorMap.get(k) ?? EMPTY_CELL
-            const statVal = (cell as unknown as Record<string, number | null>)[activeStat] as number | null
-            const x = col * CELL_W; const y = row * CELL_H
-            const isHovered = hovered?.row === row && hovered?.col === col
-            return (
-              <g key={k} onMouseEnter={() => setHovered({ row, col })} onMouseLeave={() => setHovered(null)} style={{ cursor: 'default' }}>
-                <rect x={x+1} y={y+1} width={CELL_W-2} height={CELL_H-2} rx={2} fill={color} stroke={isHovered?'#94A3B8':'transparent'} strokeWidth={1} />
-                <text x={x+CELL_W/2} y={y+CELL_H/2-(cell.pa>0&&isHovered?5:0)} textAnchor="middle" dominantBaseline="middle" fontSize={9} fill={statVal!==null?'#fff':'#6B7280'} fontFamily="monospace" fontWeight={statVal!==null?'700':'400'}>
-                  {formatStat(statVal, activeStat)}
-                </text>
-                {isHovered && cell.pa > 0 && (
-                  <text x={x+CELL_W/2} y={y+CELL_H/2+7} textAnchor="middle" dominantBaseline="middle" fontSize={7} fill="rgba(255,255,255,0.6)" fontFamily="sans-serif">PA:{cell.pa}</text>
-                )}
-              </g>
-            )
-          }))}
-          <rect x={SZ_X} y={SZ_Y} width={SZ_W} height={SZ_H} fill="none" stroke="#94A3B8" strokeWidth={1.5} />
-        </svg>
-        <div className="flex items-center gap-3 mt-2 text-[9px] text-538-muted">
-          <div className="flex items-center gap-1"><div className="w-3 h-3 rounded-sm" style={{ backgroundColor: TEAL }} /><span>{activeStat==='zone_pct'?'Less often thrown':activeStat==='avg_rv'?'Less run value allowed':'Better (lower)'}</span></div>
-          <div className="flex items-center gap-1"><div className="w-3 h-3 rounded-sm" style={{ backgroundColor: PINK }} /><span>{activeStat==='zone_pct'?'More often thrown':'Worse (higher)'}</span></div>
-          <div className="flex items-center gap-1"><div className="w-3 h-3 rounded-sm" style={{ backgroundColor: EMPTY_CELL }} /><span>No data</span></div>
-        </div>
-        {overall !== null && (
-          <div className="flex items-center gap-1 mt-1.5 text-[9px]">
-            <span className="text-538-muted">View avg:</span>
-            <span className="font-bold text-538-text tabular-nums">{formatStat(overall, activeStat)}</span>
-          </div>
-        )}
-        <span className="text-[8px] text-538-muted mt-1 block">Catcher&apos;s view · inner box = strike zone</span>
-      </div>
+      <ZoneChart ref={svg} zones={activeZones} stat={activeStat} player="pitcher" />
     </div>
   )
 }

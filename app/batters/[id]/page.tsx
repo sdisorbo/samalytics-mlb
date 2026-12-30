@@ -3,16 +3,13 @@
 export const dynamic = 'force-dynamic'
 
 import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import ZoneChart, { type ZoneCell, type StatKey } from '@/components/charts/ZoneChart'
+import SprayField, { type SprayPoint, type SprayMode } from '@/components/charts/SprayField'
+import { exportSvgCard } from '@/lib/exportSvgCard'
 import Link from 'next/link'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
-
-interface ZoneCell {
-  row: number; col: number; pa: number; ab: number; h: number; tb: number; bb: number
-  avg: number | null; slg: number | null; obp: number | null; ops: number | null
-  total_pitches: number; zone_pct: number | null; avg_rv: number | null
-}
 
 interface PitchTypeEntry { code: string; name: string; count: number; zones: ZoneCell[][] }
 
@@ -22,8 +19,6 @@ interface SeasonStats {
   rv_per_100: number; rv_per_100_pct: number
   hr: number; rbi: number; sb: number; hits: number; ab: number; pa: number
 }
-
-interface SprayPoint { x: number; y: number; eventType: string; pitchType: string }
 
 interface BatterZoneData {
   batterName: string; teamAbbr: string; stand: 'L' | 'R' | 'S'; season: number
@@ -44,7 +39,6 @@ interface WarEntry { name: string; team: string; war: number; player_type: strin
 interface WarSeason { year: number; war: number; off_war: number | null; def_war: number | null }
 interface GameRarEntry { date: string; gamePk: number; opp: string; pa: number; rv: number; cumRv: number }
 
-type StatKey = 'avg' | 'obp' | 'slg' | 'ops' | 'zone_pct' | 'avg_rv'
 type AbSeqMetric = 'swing' | 'hardcontact'
 
 interface BatterSeqBucket { count: number; swings: number; contact: number; hardContact: number }
@@ -63,52 +57,6 @@ interface BatterScenarioData {
 }
 
 // ── Color helpers ──────────────────────────────────────────────────────────────
-
-const TEAL = '#3C999E'; const PINK = '#9B405A'; const EMPTY_CELL = '#374151'
-function lerp(a: number, b: number, t: number) { return a + (b - a) * t }
-function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
-}
-function rgbToHex(r: number, g: number, b: number) {
-  return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')
-}
-function interpolateColor(t: number) {
-  const [tr, tg, tb] = hexToRgb(TEAL); const [pr, pg, pb] = hexToRgb(PINK)
-  return rgbToHex(lerp(tr, pr, t), lerp(tg, pg, t), lerp(tb, pb, t))
-}
-function buildColorMap(cells: ZoneCell[], key: StatKey) {
-  const values: { row: number; col: number; val: number }[] = []
-  for (const cell of cells) {
-    const val = (cell as unknown as Record<string, number | null>)[key]
-    if (val !== null && val !== undefined) values.push({ row: cell.row, col: cell.col, val })
-  }
-  if (!values.length) return new Map<string, string>()
-  const nums = values.map(v => v.val); const min = Math.min(...nums); const max = Math.max(...nums); const range = max - min
-  const invertScale = key !== 'zone_pct'
-  const map = new Map<string, string>()
-  for (const { row, col, val } of values) {
-    let t = range > 0 ? (val - min) / range : 0.5
-    if (invertScale) t = 1 - t
-    map.set(`${row}-${col}`, interpolateColor(t))
-  }
-  return map
-}
-function formatZoneStat(val: number | null, key: StatKey) {
-  if (val === null) return '-'
-  if (key === 'zone_pct') return `${Math.round(val * 100)}%`
-  if (key === 'avg_rv') return (val >= 0 ? '+' : '') + val.toFixed(2)
-  if (key === 'avg' || key === 'obp' || key === 'slg') return val.toFixed(3).replace(/^0/, '')
-  return val.toFixed(3)
-}
-function computeWeightedMean(zones: ZoneCell[][], key: StatKey) {
-  if (key === 'zone_pct') return null
-  let sumVal = 0, sumPa = 0
-  for (const row of zones) for (const cell of row) {
-    const val = (cell as unknown as Record<string, number | null>)[key]
-    if (val !== null && val !== undefined && cell.pa > 0) { sumVal += (val as number) * cell.pa; sumPa += cell.pa }
-  }
-  return sumPa > 0 ? sumVal / sumPa : null
-}
 
 // ── Canvas export helpers ──────────────────────────────────────────────────────
 
@@ -131,160 +79,6 @@ function canvasRoundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
   ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
   ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r)
   ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath()
-}
-
-async function exportBatterZoneImage(opts: {
-  batterId: string; batterName: string; teamAbbr: string
-  activeStat: StatKey; selectedPitchType: string; pitchTypes: PitchTypeEntry[]
-  activeZones: ZoneCell[][]; colorMap: Map<string, string>; overall: number | null
-}) {
-  const { batterId, batterName, teamAbbr, activeStat, selectedPitchType, pitchTypes, activeZones, colorMap, overall } = opts
-
-  const SCALE = 2; const W = 360; const PAD = 16
-  const IMG_SIZE = 48; const HEADER_H = 72; const BADGE_H = 32
-  const GW = CELL_W * 5; const GH = CELL_H * 5
-  const H = PAD + HEADER_H + BADGE_H + GH + 56 + PAD
-
-  const canvas = document.createElement('canvas')
-  canvas.width = W * SCALE; canvas.height = H * SCALE
-  const ctx = canvas.getContext('2d')!; ctx.scale(SCALE, SCALE)
-
-  ctx.fillStyle = '#0D1117'; ctx.fillRect(0, 0, W, H)
-
-  const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
-  const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadHeadshot(batterId),
-    loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
-    loadImg('/logo.png'),
-  ])
-
-  // ── Header ──
-  const hY = PAD + (HEADER_H - IMG_SIZE) / 2
-
-  // Headshot — object-fit:cover (aspect ratio preserved)
-  if (headshotImg) {
-    const ar = headshotImg.naturalWidth / headshotImg.naturalHeight
-    let dw, dh, dx, dy
-    if (ar >= 1) { dh = IMG_SIZE; dw = IMG_SIZE * ar; dx = PAD - (dw - IMG_SIZE) / 2; dy = hY }
-    else          { dw = IMG_SIZE; dh = IMG_SIZE / ar; dx = PAD; dy = hY - (dh - IMG_SIZE) / 2 }
-    ctx.save(); ctx.beginPath()
-    ctx.arc(PAD + IMG_SIZE / 2, hY + IMG_SIZE / 2, IMG_SIZE / 2, 0, Math.PI * 2); ctx.clip()
-    ctx.drawImage(headshotImg, dx, dy, dw, dh); ctx.restore()
-  } else {
-    ctx.fillStyle = '#3D405B'; ctx.beginPath()
-    ctx.arc(PAD + IMG_SIZE / 2, hY + IMG_SIZE / 2, IMG_SIZE / 2, 0, Math.PI * 2); ctx.fill()
-  }
-
-  // Team logo
-  const lx = W - PAD - IMG_SIZE
-  if (logoImg) {
-    ctx.drawImage(logoImg, lx, hY, IMG_SIZE, IMG_SIZE)
-  } else {
-    ctx.fillStyle = '#374151'; canvasRoundRect(ctx, lx, hY, IMG_SIZE, IMG_SIZE, 6); ctx.fill()
-    ctx.fillStyle = '#9CA3AF'; ctx.font = 'bold 11px sans-serif'
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-    ctx.fillText(teamAbbr, lx + IMG_SIZE / 2, hY + IMG_SIZE / 2)
-  }
-
-  // Name + position
-  ctx.fillStyle = '#E6EDF3'; ctx.font = 'bold 15px sans-serif'
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.fillText(batterName, W / 2, PAD + HEADER_H / 2 - 9)
-  ctx.fillStyle = '#9CA3AF'; ctx.font = '11px sans-serif'
-  ctx.fillText(`${teamAbbr} · Batter`, W / 2, PAD + HEADER_H / 2 + 11)
-
-  // ── Badges ──
-  const badgeY = PAD + HEADER_H + 6
-  const pitchLabel = selectedPitchType === 'ALL' ? 'All Pitches' : (pitchTypes.find(p => p.code === selectedPitchType)?.name ?? selectedPitchType)
-  const statLabel = STAT_TABS.find(s => s.key === activeStat)?.label ?? activeStat
-
-  let bx = PAD
-  for (const label of [pitchLabel, statLabel]) {
-    ctx.font = 'bold 8px sans-serif'
-    const tw = ctx.measureText(label).width
-    const bw = tw + 12; const bh = 18
-    ctx.fillStyle = '#3D405B'; canvasRoundRect(ctx, bx, badgeY, bw, bh, 3); ctx.fill()
-    ctx.fillStyle = '#E6EDF3'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'
-    ctx.fillText(label, bx + 6, badgeY + 5)
-    bx += bw + 5
-  }
-  ctx.fillStyle = '#9CA3AF'; ctx.font = '8px sans-serif'
-  ctx.textAlign = 'right'; ctx.textBaseline = 'middle'
-  ctx.fillText('Last 40 games', W - PAD, badgeY + 9)
-
-  // ── Zone Grid ──
-  const gridTop = PAD + HEADER_H + BADGE_H + 4
-  const gridLeft = (W - GW) / 2
-
-  for (const rowCells of activeZones) {
-    for (const cell of rowCells) {
-      const color = colorMap.get(`${cell.row}-${cell.col}`) ?? EMPTY_CELL
-      const cx = gridLeft + cell.col * CELL_W; const cy = gridTop + cell.row * CELL_H
-      ctx.fillStyle = color; canvasRoundRect(ctx, cx + 1, cy + 1, CELL_W - 2, CELL_H - 2, 2); ctx.fill()
-      const statVal = (cell as unknown as Record<string, number | null>)[activeStat] as number | null
-      if (statVal !== null) {
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px monospace'
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-        ctx.fillText(formatZoneStat(statVal, activeStat), cx + CELL_W / 2, cy + CELL_H / 2)
-      }
-    }
-  }
-  ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.5
-  ctx.strokeRect(gridLeft + SZ_X, gridTop + SZ_Y, SZ_W, SZ_H)
-
-  // ── View avg + Legend ──
-  const afterGrid = gridTop + GH + 8
-  if (overall !== null) {
-    ctx.fillStyle = '#9CA3AF'; ctx.font = '9px sans-serif'
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top'
-    ctx.fillText('View avg: ', gridLeft, afterGrid)
-    const lw = ctx.measureText('View avg: ').width
-    ctx.fillStyle = '#E6EDF3'; ctx.font = 'bold 9px monospace'
-    ctx.fillText(formatZoneStat(overall, activeStat), gridLeft + lw, afterGrid)
-  }
-
-  const legendY = afterGrid + 16
-  const legendItems = [
-    { color: TEAL, label: activeStat === 'zone_pct' ? 'Less often thrown' : activeStat === 'avg_rv' ? 'More run value' : 'Better (higher)' },
-    { color: PINK, label: activeStat === 'zone_pct' ? 'More often thrown' : activeStat === 'avg_rv' ? 'Less run value' : 'Worse (lower)' },
-    { color: EMPTY_CELL, label: 'No data' },
-  ]
-  let llx = gridLeft
-  for (const { color, label } of legendItems) {
-    ctx.fillStyle = color; canvasRoundRect(ctx, llx, legendY, 10, 10, 2); ctx.fill()
-    ctx.fillStyle = '#9CA3AF'; ctx.font = '8px sans-serif'
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top'
-    ctx.fillText(label, llx + 13, legendY + 1)
-    llx += 13 + ctx.measureText(label).width + 10
-  }
-
-  // Footer
-  const LOGO_H = 16
-  const LOGO_W = Math.round(LOGO_H * 989 / 623)
-  ctx.fillStyle = '#4B5563'; ctx.font = '8px sans-serif'
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top'
-  ctx.fillText("Catcher's view · inner box = strike zone", PAD, legendY + 16)
-  const wY = legendY + 14
-  if (siteLogoImg) {
-    ctx.drawImage(siteLogoImg, W - PAD - LOGO_W, wY, LOGO_W, LOGO_H)
-    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'
-    ctx.fillText('samalytics', W - PAD - LOGO_W - 4, wY + LOGO_H / 2)
-  } else {
-    ctx.textAlign = 'right'; ctx.textBaseline = 'top'
-    ctx.fillText('samalytics', W - PAD, legendY + 16)
-  }
-
-  withPhotoCredit(canvas, batterId).toBlob(async blob => {
-    if (!blob) return
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
-    } catch {
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a'); a.href = url
-      a.download = `${batterName.replace(/\s+/g, '_')}_zone.png`; a.click()
-      URL.revokeObjectURL(url)
-    }
-  }, 'image/png')
 }
 
 // ── RAR Chart + canvas export ──────────────────────────────────────────────────
@@ -430,182 +224,6 @@ async function exportRarImage(opts: {
   }, 'image/png')
 }
 
-async function exportSprayImage(opts: {
-  batterId: string; batterName: string; teamAbbr: string
-  filteredPoints: SprayPoint[]; mode: SprayMode
-  heatCells: Map<string, { count: number; val: number }> | null
-  maxCount: number; maxVal: number
-}) {
-  const { batterId, batterName, teamAbbr, filteredPoints, mode, heatCells, maxCount, maxVal } = opts
-  const SCALE = 2
-  const FIELD_X = 20, FIELD_W_C = 300, FIELD_H_C = 265
-  const PAD = 14, IMG_SIZE = 48, HEADER_H = 72, FOOTER_H = 22
-  const W = FIELD_X + FIELD_W_C + FIELD_X
-  const FIELD_Y_OFF = PAD + HEADER_H + 4
-  const H = FIELD_Y_OFF + FIELD_H_C + FOOTER_H + PAD
-
-  const canvas = document.createElement('canvas')
-  canvas.width = W * SCALE; canvas.height = H * SCALE
-  const ctx = canvas.getContext('2d')!; ctx.scale(SCALE, SCALE)
-  ctx.fillStyle = '#0D1117'; ctx.fillRect(0, 0, W, H)
-
-  const slug = ESPN_ABBR_EXPORT[teamAbbr] ?? teamAbbr.toLowerCase()
-  const [headshotImg, logoImg, siteLogoImg] = await Promise.all([
-    loadHeadshot(batterId),
-    loadImg(`https://a.espncdn.com/i/teamlogos/mlb/500/${slug}.png`),
-    loadImg('/logo.png'),
-  ])
-
-  // ── Header ──
-  const hY = PAD + (HEADER_H - IMG_SIZE) / 2
-  if (headshotImg) {
-    const ar = headshotImg.naturalWidth / headshotImg.naturalHeight
-    let dw, dh, dx, dy
-    if (ar >= 1) { dh = IMG_SIZE; dw = IMG_SIZE * ar; dx = PAD - (dw - IMG_SIZE) / 2; dy = hY }
-    else          { dw = IMG_SIZE; dh = IMG_SIZE / ar; dx = PAD; dy = hY - (dh - IMG_SIZE) / 2 }
-    ctx.save(); ctx.beginPath()
-    ctx.arc(PAD + IMG_SIZE / 2, hY + IMG_SIZE / 2, IMG_SIZE / 2, 0, Math.PI * 2); ctx.clip()
-    ctx.drawImage(headshotImg, dx, dy, dw, dh); ctx.restore()
-  } else {
-    ctx.fillStyle = '#3D405B'; ctx.beginPath()
-    ctx.arc(PAD + IMG_SIZE / 2, hY + IMG_SIZE / 2, IMG_SIZE / 2, 0, Math.PI * 2); ctx.fill()
-  }
-  const lx = W - PAD - IMG_SIZE
-  if (logoImg) { ctx.drawImage(logoImg, lx, hY, IMG_SIZE, IMG_SIZE) }
-  else {
-    ctx.fillStyle = '#374151'; canvasRoundRect(ctx, lx, hY, IMG_SIZE, IMG_SIZE, 6); ctx.fill()
-    ctx.fillStyle = '#9CA3AF'; ctx.font = 'bold 11px sans-serif'
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-    ctx.fillText(teamAbbr, lx + IMG_SIZE / 2, hY + IMG_SIZE / 2)
-  }
-  ctx.fillStyle = '#E6EDF3'; ctx.font = 'bold 15px sans-serif'
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.fillText(batterName, W / 2, PAD + HEADER_H / 2 - 9)
-  ctx.fillStyle = '#9CA3AF'; ctx.font = '11px sans-serif'
-  const modeLabel = mode === 'scatter' ? 'Scatter' : mode === 'density' ? 'Density' : 'Hit Value'
-  ctx.fillText(`${teamAbbr} · Spray Chart · ${modeLabel}`, W / 2, PAD + HEADER_H / 2 + 11)
-
-  // ── Field ──
-  const fx = (x: number) => x + FIELD_X
-  const fy = (y: number) => y + FIELD_Y_OFF
-
-  ctx.fillStyle = '#1F2937'
-  ctx.fillRect(fx(0), fy(0), FIELD_W_C, FIELD_H_C)
-
-  // Outfield grass
-  ctx.fillStyle = '#1a3a1a'; ctx.beginPath()
-  ctx.moveTo(fx(HPX), fy(HPY)); ctx.lineTo(fx(LF[0]), fy(LF[1]))
-  ctx.quadraticCurveTo(fx(WALL_CTX), fy(WALL_CTY), fx(RF[0]), fy(RF[1])); ctx.closePath(); ctx.fill()
-
-  // Warning track
-  ctx.fillStyle = '#2a5a2a'; ctx.beginPath()
-  ctx.moveTo(fx(HPX), fy(HPY)); ctx.lineTo(fx(WT_LF[0]), fy(WT_LF[1]))
-  ctx.quadraticCurveTo(fx(WT_CTX), fy(WT_CTY), fx(WT_RF[0]), fy(WT_RF[1])); ctx.closePath(); ctx.fill()
-
-  // Infield dirt
-  ctx.fillStyle = '#5a3a22'; ctx.beginPath()
-  ctx.arc(fx(HPX), fy(HPY - 36), 62, 0, Math.PI * 2); ctx.fill()
-
-  // Diamond grass
-  ctx.fillStyle = '#2d5c2d'; ctx.beginPath()
-  ctx.moveTo(fx(HPX), fy(HPY)); ctx.lineTo(fx(B1[0]), fy(B1[1]))
-  ctx.lineTo(fx(B2[0]), fy(B2[1])); ctx.lineTo(fx(B3[0]), fy(B3[1])); ctx.closePath(); ctx.fill()
-
-  // Foul lines
-  ctx.strokeStyle = '#5a7a5a'; ctx.lineWidth = 1
-  ctx.beginPath(); ctx.moveTo(fx(HPX), fy(HPY)); ctx.lineTo(fx(LF[0]), fy(LF[1])); ctx.stroke()
-  ctx.beginPath(); ctx.moveTo(fx(HPX), fy(HPY)); ctx.lineTo(fx(RF[0]), fy(RF[1])); ctx.stroke()
-
-  // Outfield wall
-  ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 1.5; ctx.beginPath()
-  ctx.moveTo(fx(LF[0]), fy(LF[1]))
-  ctx.quadraticCurveTo(fx(WALL_CTX), fy(WALL_CTY), fx(RF[0]), fy(RF[1])); ctx.stroke()
-
-  // Base paths
-  ctx.strokeStyle = '#8b6a44'; ctx.lineWidth = 3; ctx.setLineDash([])
-  const bPos: [number, number][] = [[HPX, HPY], [B1[0], B1[1]], [B2[0], B2[1]], [B3[0], B3[1]]]
-  for (let i = 0; i < 4; i++) {
-    const [ax, ay] = bPos[i], [bx2, by2] = bPos[(i + 1) % 4]
-    ctx.beginPath(); ctx.moveTo(fx(ax), fy(ay)); ctx.lineTo(fx(bx2), fy(by2)); ctx.stroke()
-  }
-
-  // Pitcher mound
-  ctx.fillStyle = '#6b4a2a'; ctx.beginPath()
-  ctx.arc(fx(HPX), fy(MOUND_Y), 7, 0, Math.PI * 2); ctx.fill()
-
-  // Bases (rotated squares)
-  for (const [bx2, by2] of [B1, B2, B3]) {
-    ctx.save(); ctx.translate(fx(bx2), fy(by2)); ctx.rotate(Math.PI / 4)
-    ctx.fillStyle = '#E5E7EB'; ctx.fillRect(-4, -4, 8, 8); ctx.restore()
-  }
-
-  // Home plate
-  ctx.fillStyle = '#D1D5DB'; ctx.beginPath()
-  ctx.moveTo(fx(HPX - 5), fy(HPY - 3)); ctx.lineTo(fx(HPX + 5), fy(HPY - 3))
-  ctx.lineTo(fx(HPX + 5), fy(HPY + 2)); ctx.lineTo(fx(HPX), fy(HPY + 6))
-  ctx.lineTo(fx(HPX - 5), fy(HPY + 2)); ctx.closePath(); ctx.fill()
-
-  // Heat sectors (density / value modes)
-  if (mode !== 'scatter' && heatCells) {
-    for (let aBin = 0; aBin < A_BINS; aBin++) {
-      for (let dBin = 0; dBin < 3; dBin++) {
-        const cell = heatCells.get(`${aBin}-${dBin}`)
-        if (!cell) continue
-        const a1 = A_START + aBin * A_STEP, a2 = a1 + A_STEP
-        const r1 = D_BREAKS[dBin], r2 = D_BREAKS[dBin + 1]
-        const t = mode === 'density' ? cell.count / maxCount : (cell.val / Math.max(cell.count, 1)) / maxVal
-        const fill = heatColor(t, 0.65)
-        if (fill === 'transparent') continue
-        const N = 12
-        ctx.beginPath()
-        ctx.moveTo(fx(spX(r1, a1)), fy(spY(r1, a1)))
-        ctx.lineTo(fx(spX(r2, a1)), fy(spY(r2, a1)))
-        for (let k = 1; k <= N; k++) { const a = a1 + (a2 - a1) * k / N; ctx.lineTo(fx(spX(r2, a)), fy(spY(r2, a))) }
-        ctx.lineTo(fx(spX(r1, a2)), fy(spY(r1, a2)))
-        for (let k = N - 1; k >= 0; k--) { const a = a1 + (a2 - a1) * k / N; ctx.lineTo(fx(spX(r1, a)), fy(spY(r1, a))) }
-        ctx.closePath(); ctx.fillStyle = fill; ctx.fill()
-      }
-    }
-  }
-
-  // Scatter dots (clipped to fair territory)
-  ctx.save(); ctx.beginPath()
-  ctx.moveTo(fx(HPX), fy(HPY)); ctx.lineTo(fx(LF[0]), fy(LF[1]))
-  ctx.quadraticCurveTo(fx(WALL_CTX), fy(WALL_CTY), fx(RF[0]), fy(RF[1])); ctx.closePath(); ctx.clip()
-  for (const pt of filteredPoints) {
-    ctx.fillStyle = EVENT_COLORS[pt.eventType] ?? '#6B7280'
-    ctx.globalAlpha = mode === 'scatter' ? 0.8 : 0.45
-    ctx.beginPath(); ctx.arc(fx(pt.x * SPRAY_SCALE), fy(pt.y * SPRAY_SCALE), mode === 'scatter' ? 4 : 2.5, 0, Math.PI * 2); ctx.fill()
-  }
-  ctx.globalAlpha = 1; ctx.restore()
-
-  // ── Footer ──
-  const footerY = H - FOOTER_H + 4
-  const LOGO_H = 16, LOGO_W = Math.round(LOGO_H * 989 / 623)
-  ctx.fillStyle = '#4B5563'; ctx.font = '8px sans-serif'
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'
-  ctx.fillText(`${filteredPoints.length} hit${filteredPoints.length !== 1 ? 's' : ''}`, FIELD_X, footerY + LOGO_H / 2)
-  if (siteLogoImg) {
-    ctx.drawImage(siteLogoImg, W - PAD - LOGO_W, footerY, LOGO_W, LOGO_H)
-    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'
-    ctx.fillText('samalytics', W - PAD - LOGO_W - 4, footerY + LOGO_H / 2)
-  } else {
-    ctx.textAlign = 'right'; ctx.fillText('samalytics', W - PAD, footerY + LOGO_H / 2)
-  }
-
-  withPhotoCredit(canvas, batterId).toBlob(async blob => {
-    if (!blob) return
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
-    } catch {
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a'); a.href = url
-      a.download = `${batterName.replace(/\s+/g, '_')}_spray.png`; a.click()
-      URL.revokeObjectURL(url)
-    }
-  }, 'image/png')
-}
-
 function SeasonRvChart({ games, war, batterId, batterName, teamAbbr }: {
   games: GameRarEntry[]
   war?: number | null
@@ -716,330 +334,39 @@ function SeasonRvChart({ games, war, batterId, batterName, teamAbbr }: {
 
 // ── Batter Silhouette ──────────────────────────────────────────────────────────
 
-function BatterSilhouette({ stand, height = 165 }: { stand: 'L' | 'R' | 'S'; height?: number }) {
-  const w = Math.round(height * 0.52)
-  const flip = stand === 'L'
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/batter_silhouette.png"
-      width={w}
-      height={height}
-      alt=""
-      aria-hidden
-      className="shrink-0 select-none opacity-20"
-      style={{
-        objectFit: 'contain',
-        transform: flip ? 'scaleX(-1)' : undefined,
-      }}
-    />
-  )
-}
-
-// ── Zone Grid ──────────────────────────────────────────────────────────────────
-
-const CELL_W = 44; const CELL_H = 38
-const GRID_W = CELL_W * 5; const GRID_H = CELL_H * 5
-const SZ_X = CELL_W; const SZ_Y = CELL_H; const SZ_W = CELL_W * 3; const SZ_H = CELL_H * 3
-
 const STAT_TABS: { key: StatKey; label: string }[] = [
   { key: 'avg', label: 'AVG' }, { key: 'obp', label: 'OBP' }, { key: 'slg', label: 'SLG' },
   { key: 'ops', label: 'OPS' }, { key: 'zone_pct', label: 'Zone%' }, { key: 'avg_rv', label: 'Avg RV' },
 ]
 
-function ZoneGrid({ zones, pitchTypes, selectedPitchType, activeStat }: {
-  zones: ZoneCell[][]; pitchTypes: PitchTypeEntry[]; selectedPitchType: string; activeStat: StatKey
-}) {
-  const activeZones = selectedPitchType === 'ALL' ? zones : (pitchTypes.find(pt => pt.code === selectedPitchType)?.zones ?? zones)
-  const flatCells = activeZones.flat()
-  const colorMap = buildColorMap(flatCells, activeStat)
-  const overall = computeWeightedMean(activeZones, activeStat)
-  const [hovered, setHovered] = useState<{ row: number; col: number } | null>(null)
-
-  return (
-    <div className="relative">
-      <svg width={GRID_W} height={GRID_H} viewBox={`0 0 ${GRID_W} ${GRID_H}`} style={{ display: 'block' }}>
-        {activeZones.map((rowCells, row) => rowCells.map((cell, col) => {
-          const key = `${row}-${col}`
-          const color = colorMap.get(key) ?? EMPTY_CELL
-          const statVal = (cell as unknown as Record<string, number | null>)[activeStat] as number | null
-          const x = col * CELL_W; const y = row * CELL_H
-          const isHovered = hovered?.row === row && hovered?.col === col
-          return (
-            <g key={key} onMouseEnter={() => setHovered({ row, col })} onMouseLeave={() => setHovered(null)} style={{ cursor: 'default' }}>
-              <rect x={x+1} y={y+1} width={CELL_W-2} height={CELL_H-2} rx={2} fill={color} stroke={isHovered ? '#94A3B8' : 'transparent'} strokeWidth={1} />
-              <text x={x+CELL_W/2} y={y+CELL_H/2-(cell.pa>0&&isHovered?5:0)} textAnchor="middle" dominantBaseline="middle" fontSize={9} fill={statVal!==null?'#fff':'#6B7280'} fontFamily="monospace" fontWeight={statVal!==null?'700':'400'}>
-                {formatZoneStat(statVal, activeStat)}
-              </text>
-              {isHovered && cell.pa > 0 && (
-                <text x={x+CELL_W/2} y={y+CELL_H/2+7} textAnchor="middle" dominantBaseline="middle" fontSize={7} fill="rgba(255,255,255,0.6)" fontFamily="sans-serif">PA:{cell.pa}</text>
-              )}
-            </g>
-          )
-        }))}
-        <rect x={SZ_X} y={SZ_Y} width={SZ_W} height={SZ_H} fill="none" stroke="#94A3B8" strokeWidth={1.5} />
-      </svg>
-      <div className="flex items-center gap-3 mt-2 text-[9px] text-538-muted">
-        <div className="flex items-center gap-1"><div className="w-3 h-3 rounded-sm" style={{ backgroundColor: TEAL }} /><span>{activeStat==='zone_pct'?'Less often thrown':activeStat==='avg_rv'?'More run value':'Better (higher)'}</span></div>
-        <div className="flex items-center gap-1"><div className="w-3 h-3 rounded-sm" style={{ backgroundColor: PINK }} /><span>{activeStat==='zone_pct'?'More often thrown':activeStat==='avg_rv'?'Less run value':'Worse (lower)'}</span></div>
-        <div className="flex items-center gap-1"><div className="w-3 h-3 rounded-sm" style={{ backgroundColor: EMPTY_CELL }} /><span>No data</span></div>
-      </div>
-      {overall !== null && (
-        <div className="flex items-center gap-1 mt-1.5 text-[9px]">
-          <span className="text-538-muted">View avg:</span>
-          <span className="font-bold text-538-text tabular-nums">{formatZoneStat(overall, activeStat)}</span>
-        </div>
-      )}
-      <span className="text-[8px] text-538-muted mt-1 block">Catcher&apos;s view · inner box = strike zone</span>
-    </div>
-  )
-}
-
-// ── Spray Chart ────────────────────────────────────────────────────────────────
-
-const EVENT_COLORS: Record<string, string> = { single: '#3B82F6', double: '#10B981', triple: '#F59E0B', home_run: '#EF4444' }
-const EVENT_LABELS: Record<string, string> = { single: '1B', double: '2B', triple: '3B', home_run: 'HR' }
-const HIT_VAL: Record<string, number> = { single: 1, double: 2, triple: 3, home_run: 4 }
-
-type SprayMode = 'scatter' | 'density' | 'value'
 const SPRAY_MODES: { key: SprayMode; label: string }[] = [
-  { key: 'scatter', label: 'Scatter' },
-  { key: 'density', label: 'Density' },
-  { key: 'value',   label: 'Hit Value' },
+  { key: 'scatter', label: 'Dots' }, { key: 'density', label: 'Density' }, { key: 'value', label: 'Hit value' },
 ]
 
-// Field coordinate constants (raw StatCast coordX/Y, scaled by SPRAY_SCALE to SVG)
-const SPRAY_SCALE = 1.2
-const HPX = 125 * SPRAY_SCALE  // home plate SVG x = 150
-const HPY = 204 * SPRAY_SCALE  // home plate SVG y = 244.8
+const chip = (on: boolean) => on
+  ? { backgroundColor: 'var(--color-text)', color: 'var(--color-surface)', border: '1px solid var(--color-text)' }
+  : { backgroundColor: 'transparent', color: 'var(--color-muted)', border: '1px solid var(--color-border)' }
 
-// Convert polar (distance from HP in SVG units, spray angle in degrees, 0=CF +RF -LF) → SVG point
-const spX = (r: number, deg: number) => HPX + r * Math.sin(deg * Math.PI / 180)
-const spY = (r: number, deg: number) => HPY - r * Math.cos(deg * Math.PI / 180)
-
-// Build SVG path for a sector arc (annular sector from r1..r2, angle a1..a2 degrees)
-function sectorPath(r1: number, r2: number, a1: number, a2: number): string {
-  const la = (a2 - a1) >= 180 ? 1 : 0
-  return [
-    `M ${spX(r1,a1).toFixed(1)} ${spY(r1,a1).toFixed(1)}`,
-    `L ${spX(r2,a1).toFixed(1)} ${spY(r2,a1).toFixed(1)}`,
-    `A ${r2} ${r2} 0 ${la} 1 ${spX(r2,a2).toFixed(1)} ${spY(r2,a2).toFixed(1)}`,
-    `L ${spX(r1,a2).toFixed(1)} ${spY(r1,a2).toFixed(1)}`,
-    `A ${r1} ${r1} 0 ${la} 0 ${spX(r1,a1).toFixed(1)} ${spY(r1,a1).toFixed(1)}`,
-    'Z',
-  ].join(' ')
-}
-
-// Wall arc path (quadratic bezier through LF, CF, RF)
-// LF pole: r=198, -45° | CF: r=240, 0° | RF: r=198, +45°
-const LF = [spX(198, -45), spY(198, -45)] as const
-const RF = [spX(198,  45), spY(198,  45)] as const
-const CF = [spX(240,   0), spY(240,   0)] as const
-// Bezier control point so curve passes through CF at t=0.5:
-// At t=0.5 for quadratic: (P0 + 2*P1 + P2)/4 = mid → P1 = 2*mid - (P0+P2)/2
-const WALL_CTX = 2 * CF[0] - (LF[0] + RF[0]) / 2
-const WALL_CTY = 2 * CF[1] - (LF[1] + RF[1]) / 2
-// Warning track (8 SVG units inside wall)
-const WT_LF = [spX(190, -45), spY(190, -45)] as const
-const WT_RF = [spX(190,  45), spY(190,  45)] as const
-const WT_CF = [spX(232,   0), spY(232,   0)] as const
-const WT_CTX = 2 * WT_CF[0] - (WT_LF[0] + WT_RF[0]) / 2
-const WT_CTY = 2 * WT_CF[1] - (WT_LF[1] + WT_RF[1]) / 2
-
-// Base positions in SVG space (90ft base paths; 1 SVG ≈ 1.67ft)
-const BASE_PX = 54  // 90ft in SVG units
-const B2 = [HPX,            HPY - BASE_PX * Math.SQRT2] as const  // 2B (straight toward CF)
-const B1 = [HPX + BASE_PX * Math.SQRT2 / 2, HPY - BASE_PX * Math.SQRT2 / 2] as const  // 1B
-const B3 = [HPX - BASE_PX * Math.SQRT2 / 2, HPY - BASE_PX * Math.SQRT2 / 2] as const  // 3B
-
-// Pitching mound (60.5ft from HP)
-const MOUND_Y = HPY - 60.5 / 90 * BASE_PX * Math.SQRT2
-
-// Sector grid: 9 angle bins (-45 to +45, 10° each), 3 distance bins
-const A_BINS = 9; const A_STEP = 10; const A_START = -45
-const D_BREAKS = [40, 110, 165, 205] as const  // SVG unit boundaries
-
-function computeHeatCells(points: SprayPoint[]): Map<string, { count: number; val: number }> {
-  const cells = new Map<string, { count: number; val: number }>()
-  for (const pt of points) {
-    const sx = pt.x * SPRAY_SCALE; const sy = pt.y * SPRAY_SCALE
-    const dx = sx - HPX; const dy = HPY - sy  // positive dy = toward CF
-    const dist = Math.sqrt(dx * dx + dy * dy)
-    const angleDeg = Math.atan2(dx, dy) * 180 / Math.PI
-    if (Math.abs(angleDeg) > 50 || dist < D_BREAKS[0]) continue
-    const aBin = Math.max(0, Math.min(A_BINS - 1, Math.floor((angleDeg - A_START) / A_STEP)))
-    const dBin = dist < D_BREAKS[1] ? 0 : dist < D_BREAKS[2] ? 1 : dist < D_BREAKS[3] ? 2 : -1
-    if (dBin < 0) continue
-    const key = `${aBin}-${dBin}`
-    const cur = cells.get(key) ?? { count: 0, val: 0 }
-    cur.count++; cur.val += HIT_VAL[pt.eventType] ?? 1
-    cells.set(key, cur)
-  }
-  return cells
-}
-
-function heatColor(t: number, alpha = 0.65): string {
-  if (t < 0.001) return 'transparent'
-  // cool (teal) → warm (orange/red)
-  const r = Math.round(lerp(56, 239, t))
-  const g = Math.round(lerp(189, 88, t))
-  const b = Math.round(lerp(158, 36, t))
-  return `rgba(${r},${g},${b},${alpha * Math.max(0.25, t)})`
-}
-
-function SprayChart({
-  sprayPoints, selectedPitchType,
-  batterId, batterName, teamAbbr,
-}: {
-  sprayPoints: SprayPoint[]; selectedPitchType: string
-  batterId?: string; batterName?: string; teamAbbr?: string
+function SprayChart({ sprayPoints, selectedPitchType, stand, batterId, batterName, teamAbbr }: {
+  sprayPoints: SprayPoint[]; selectedPitchType: string; stand: 'L' | 'R' | 'S'
+  batterId: string; batterName: string; teamAbbr: string
 }) {
   const [mode, setMode] = useState<SprayMode>('scatter')
-  const [copyingSpray, setCopyingSpray] = useState(false)
-  const filteredPoints = selectedPitchType === 'ALL' ? sprayPoints : sprayPoints.filter(p => p.pitchType === selectedPitchType)
-
-  const heatCells = mode !== 'scatter' ? computeHeatCells(filteredPoints) : null
-  const maxCount = heatCells ? Math.max(1, ...Array.from(heatCells.values()).map(c => c.count)) : 1
-  const maxVal   = heatCells ? Math.max(1, ...Array.from(heatCells.values()).map(c => c.val / Math.max(c.count, 1))) : 4
-
-  // Fair territory clip polygon: home plate → LF pole → wall arc → RF pole → home plate
-  const fairClip = `${HPX},${HPY} ${LF[0].toFixed(1)},${LF[1].toFixed(1)} ${RF[0].toFixed(1)},${RF[1].toFixed(1)}`
+  const svg = useRef<SVGSVGElement>(null)
+  const points = selectedPitchType === 'ALL' ? sprayPoints : sprayPoints.filter(p => p.pitchType === selectedPitchType)
 
   return (
-    <div className="flex flex-col gap-2">
-      {/* Mode toggle + copy */}
-      <div className="flex items-center justify-between gap-1">
-        <div className="flex gap-1">
-          {SPRAY_MODES.map(({ key, label }) => (
-            <button key={key} onClick={() => setMode(key)}
-              className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded transition-colors"
-              style={mode === key ? { backgroundColor: '#3D405B', color: '#fff' } : { backgroundColor: 'transparent', color: '#9CA3AF', border: '1px solid #374151' }}>
-              {label}
-            </button>
-          ))}
-        </div>
-        {batterId && batterName && teamAbbr && (
-          <button
-            onClick={async () => {
-              setCopyingSpray(true)
-              await exportSprayImage({ batterId, batterName, teamAbbr, filteredPoints, mode, heatCells, maxCount, maxVal })
-              setCopyingSpray(false)
-            }}
-            disabled={copyingSpray}
-            className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border transition-colors"
-            style={copyingSpray ? { color: '#4ADE80', borderColor: '#4ADE80' } : { color: '#9CA3AF', borderColor: '#374151' }}>
-            {copyingSpray ? '✓ Copied' : '⎘ Copy'}
-          </button>
-        )}
-      </div>
-
-      <svg width={300} height={265} viewBox="0 0 300 265" style={{ display: 'block', borderRadius: '8px', overflow: 'hidden' }}>
-        <defs>
-          {/* Fair territory: home → LF arc → RF, clipped by straight lines */}
-          <clipPath id="spray-fair">
-            <path d={`M ${HPX} ${HPY} L ${LF[0].toFixed(1)} ${LF[1].toFixed(1)} Q ${WALL_CTX.toFixed(1)} ${WALL_CTY.toFixed(1)} ${RF[0].toFixed(1)} ${RF[1].toFixed(1)} Z`} />
-          </clipPath>
-        </defs>
-
-        {/* Background */}
-        <rect width={300} height={265} fill="#1F2937" />
-
-        {/* Outfield grass */}
-        <path
-          d={`M ${HPX} ${HPY} L ${LF[0].toFixed(1)} ${LF[1].toFixed(1)} Q ${WALL_CTX.toFixed(1)} ${WALL_CTY.toFixed(1)} ${RF[0].toFixed(1)} ${RF[1].toFixed(1)} Z`}
-          fill="#1a3a1a"
-        />
-
-        {/* Warning track */}
-        <path
-          d={`M ${HPX} ${HPY} L ${WT_LF[0].toFixed(1)} ${WT_LF[1].toFixed(1)} Q ${WT_CTX.toFixed(1)} ${WT_CTY.toFixed(1)} ${WT_RF[0].toFixed(1)} ${WT_RF[1].toFixed(1)} Z`}
-          fill="#2a5a2a"
-        />
-
-        {/* Infield dirt circle */}
-        <circle cx={HPX.toFixed(1)} cy={(HPY - 36).toFixed(1)} r={62} fill="#5a3a22" />
-
-        {/* Diamond grass */}
-        <polygon points={`${HPX},${HPY} ${B1[0].toFixed(1)},${B1[1].toFixed(1)} ${B2[0].toFixed(1)},${B2[1].toFixed(1)} ${B3[0].toFixed(1)},${B3[1].toFixed(1)}`} fill="#2d5c2d" />
-
-        {/* Foul lines */}
-        <line x1={HPX} y1={HPY} x2={LF[0].toFixed(1)} y2={LF[1].toFixed(1)} stroke="#5a7a5a" strokeWidth={1} />
-        <line x1={HPX} y1={HPY} x2={RF[0].toFixed(1)} y2={RF[1].toFixed(1)} stroke="#5a7a5a" strokeWidth={1} />
-
-        {/* Outfield wall */}
-        <path d={`M ${LF[0].toFixed(1)} ${LF[1].toFixed(1)} Q ${WALL_CTX.toFixed(1)} ${WALL_CTY.toFixed(1)} ${RF[0].toFixed(1)} ${RF[1].toFixed(1)}`} fill="none" stroke="#6b7280" strokeWidth={1.5} />
-
-        {/* Base paths */}
-        <line x1={HPX} y1={HPY} x2={B1[0].toFixed(1)} y2={B1[1].toFixed(1)} stroke="#8b6a44" strokeWidth={3} />
-        <line x1={B1[0].toFixed(1)} y1={B1[1].toFixed(1)} x2={B2[0].toFixed(1)} y2={B2[1].toFixed(1)} stroke="#8b6a44" strokeWidth={3} />
-        <line x1={B2[0].toFixed(1)} y1={B2[1].toFixed(1)} x2={B3[0].toFixed(1)} y2={B3[1].toFixed(1)} stroke="#8b6a44" strokeWidth={3} />
-        <line x1={B3[0].toFixed(1)} y1={B3[1].toFixed(1)} x2={HPX} y2={HPY} stroke="#8b6a44" strokeWidth={3} />
-
-        {/* Pitcher mound */}
-        <circle cx={HPX.toFixed(1)} cy={MOUND_Y.toFixed(1)} r={7} fill="#6b4a2a" />
-
-        {/* Bases */}
-        {[B1, B2, B3].map(([bx, by], i) => (
-          <rect key={i} x={bx - 4} y={by - 4} width={8} height={8} transform={`rotate(45 ${bx} ${by})`} fill="#E5E7EB" rx={0.5} />
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-1">
+        {SPRAY_MODES.map(({ key, label }) => (
+          <button key={key} onClick={() => setMode(key)} className="caps px-2 py-0.5 whitespace-nowrap" style={chip(mode === key)}>{label}</button>
         ))}
-
-        {/* Home plate pentagon */}
-        <polygon points={`${HPX - 5},${HPY - 3} ${HPX + 5},${HPY - 3} ${HPX + 5},${HPY + 2} ${HPX},${HPY + 6} ${HPX - 5},${HPY + 2}`} fill="#D1D5DB" />
-
-        {/* Heat map sectors */}
-        {mode !== 'scatter' && heatCells && Array.from({ length: A_BINS }, (_, aBin) =>
-          [0, 1, 2].map(dBin => {
-            const key = `${aBin}-${dBin}`
-            const cell = heatCells.get(key)
-            if (!cell) return null
-            const a1 = A_START + aBin * A_STEP
-            const a2 = a1 + A_STEP
-            const r1 = D_BREAKS[dBin]; const r2 = D_BREAKS[dBin + 1]
-            const t = mode === 'density'
-              ? cell.count / maxCount
-              : (cell.val / cell.count) / maxVal
-            const fill = heatColor(t)
-            return <path key={key} d={sectorPath(r1, r2, a1, a2)} fill={fill} />
-          })
-        )}
-
-        {/* Scatter dots (always shown in scatter mode, faint overlay in heat modes) */}
-        <g clipPath="url(#spray-fair)">
-          {filteredPoints.map((pt, i) => (
-            <circle
-              key={i}
-              cx={(pt.x * SPRAY_SCALE).toFixed(1)}
-              cy={(pt.y * SPRAY_SCALE).toFixed(1)}
-              r={mode === 'scatter' ? 4 : 2.5}
-              fill={EVENT_COLORS[pt.eventType] ?? '#6B7280'}
-              opacity={mode === 'scatter' ? 0.80 : 0.45}
-            />
-          ))}
-        </g>
-      </svg>
-
-      {/* Legend */}
-      <div className="flex items-center gap-3 flex-wrap text-[9px] text-538-muted">
-        {Object.entries(EVENT_LABELS).map(([evt, label]) => (
-          <div key={evt} className="flex items-center gap-1">
-            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: EVENT_COLORS[evt] }} />
-            <span>{label}</span>
-          </div>
-        ))}
+        <button
+          className="caps px-2 py-0.5 ml-auto whitespace-nowrap" style={chip(false)}
+          onClick={() => svg.current && exportSvgCard(svg.current, { playerId: batterId, name: batterName, teamAbbr, subtitle: `${teamAbbr} · Spray chart · last 40 games`, fileName: `${batterName.replace(/\s+/g, '_')}_spray.png` })}
+        >⎘ Copy</button>
       </div>
-      {mode !== 'scatter' && (
-        <div className="flex items-center gap-1.5 text-[9px] text-538-muted">
-          <span>Low</span>
-          <div className="flex gap-px">
-            {[0.1, 0.3, 0.5, 0.7, 0.9].map(t => (
-              <div key={t} className="w-5 h-2.5 rounded-sm" style={{ backgroundColor: heatColor(t, 0.65) }} />
-            ))}
-          </div>
-          <span>High</span>
-          <span className="ml-1">({mode === 'density' ? '# hits' : 'bases/hit'})</span>
-        </div>
-      )}
-      <p className="text-[8px] text-538-muted">{filteredPoints.length} hit{filteredPoints.length !== 1 ? 's' : ''}</p>
+      <SprayField ref={svg} points={points} mode={mode} stand={stand} />
     </div>
   )
 }
@@ -1749,7 +1076,7 @@ export default function BatterPage({ params }: { params: { id: string } }) {
   const [error, setError] = useState('')
   const [activeStat, setActiveStat] = useState<StatKey>('avg')
   const [selectedPitchType, setSelectedPitchType] = useState<string>('ALL')
-  const [copying, setCopying] = useState(false)
+  const zoneSvg = useRef<SVGSVGElement>(null)
   const [gameRarData, setGameRarData] = useState<GameRarEntry[]>([])
   const [abSeqData, setAbSeqData] = useState<BatterAbSeqData | null>(null)
   const [abSeqLoading, setAbSeqLoading] = useState(false)
@@ -1900,39 +1227,29 @@ export default function BatterPage({ params }: { params: { id: string } }) {
             {STAT_TABS.map(({ key, label }) => (
               <button key={key} onClick={() => setActiveStat(key)}
                 className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded transition-colors"
-                style={activeStat===key ? { backgroundColor: '#3D405B', color: '#fff' } : { backgroundColor: 'transparent', color: '#9CA3AF', border: '1px solid #374151' }}>
+                style={chip(activeStat===key)}>
                 {label}
               </button>
             ))}
           </div>
           <button
-            onClick={async () => {
-              setCopying(true)
-              const activeZones = selectedPitchType === 'ALL' ? zones : (pitchTypes.find(pt => pt.code === selectedPitchType)?.zones ?? zones)
-              const colorMap = buildColorMap(activeZones.flat(), activeStat)
-              const overall = computeWeightedMean(activeZones, activeStat)
-              await exportBatterZoneImage({ batterId, batterName, teamAbbr, activeStat, selectedPitchType, pitchTypes, activeZones, colorMap, overall })
-              setCopying(false)
-              setTimeout(() => setCopying(false), 1500)
-            }}
-            disabled={copying}
-            className="ml-auto text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded border transition-colors"
-            style={copying ? { color: '#4ADE80', borderColor: '#4ADE80' } : { color: '#9CA3AF', borderColor: '#374151' }}
+            onClick={() => zoneSvg.current && exportSvgCard(zoneSvg.current, { playerId: batterId, name: batterName, teamAbbr, subtitle: `${teamAbbr} · Batter · ${selectedPitchType === 'ALL' ? 'all pitches' : pitchTypes.find(p => p.code === selectedPitchType)?.name ?? selectedPitchType} · last 40 games`, fileName: `${batterName.replace(/\s+/g, '_')}_zone.png` })}
+            className="caps ml-auto px-2.5 py-0.5" style={chip(false)}
           >
-            {copying ? '✓ Copied' : '⎘ Copy Image'}
+            ⎘ Copy zone image
           </button>
         </div>
         <div className="flex items-center gap-1 flex-wrap">
           <span className="text-[10px] font-bold uppercase tracking-widest text-538-muted mr-1">Pitch</span>
           <button onClick={() => setSelectedPitchType('ALL')}
             className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded transition-colors whitespace-nowrap"
-            style={selectedPitchType==='ALL' ? { backgroundColor: '#3D405B', color: '#fff' } : { backgroundColor: 'transparent', color: '#9CA3AF', border: '1px solid #374151' }}>
+            style={chip(selectedPitchType==='ALL')}>
             All
           </button>
           {pitchTypes.map(pt => (
             <button key={pt.code} onClick={() => setSelectedPitchType(pt.code)}
               className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded transition-colors whitespace-nowrap"
-              style={selectedPitchType===pt.code ? { backgroundColor: '#3D405B', color: '#fff' } : { backgroundColor: 'transparent', color: '#9CA3AF', border: '1px solid #374151' }}>
+              style={chip(selectedPitchType===pt.code)}>
               {pt.name} <span className="opacity-60">({pt.count})</span>
             </button>
           ))}
@@ -1940,26 +1257,14 @@ export default function BatterPage({ params }: { params: { id: string } }) {
       </div>
 
       {/* Zone grid + spray chart */}
-      <div className="flex flex-col sm:flex-row gap-6 items-start">
-        <div className="bg-surface border border-538-border rounded-xl p-4">
-          <div className="flex items-baseline gap-2 mb-3"><span className="text-[10px] font-bold uppercase tracking-widest text-538-muted">Zone Breakdown</span><span className="text-[9px] text-538-muted">· Last 40 games</span></div>
-          <div className="flex items-end gap-1">
-            {stand !== 'L' && (
-              <div className="hidden sm:block shrink-0">
-                <BatterSilhouette stand="R" height={Math.round(GRID_H * 1.35)} />
-              </div>
-            )}
-            <ZoneGrid zones={zones} pitchTypes={pitchTypes} selectedPitchType={selectedPitchType} activeStat={activeStat} />
-            {stand === 'L' && (
-              <div className="hidden sm:block shrink-0">
-                <BatterSilhouette stand="L" height={Math.round(GRID_H * 1.35)} />
-              </div>
-            )}
-          </div>
+      <div className="grid md:grid-cols-2 gap-6 items-start">
+        <div className="bg-surface border border-538-border p-4">
+          <div className="flex items-baseline gap-2 mb-3"><span className="caps">Zone Breakdown</span><span className="text-[9px] text-538-muted">· Last 40 games</span></div>
+          <ZoneChart ref={zoneSvg} zones={selectedPitchType === 'ALL' ? zones : pitchTypes.find(pt => pt.code === selectedPitchType)?.zones ?? zones} stat={activeStat} player="batter" stand={stand} />
         </div>
-        <div className="bg-surface border border-538-border rounded-xl p-4">
-          <div className="text-[10px] font-bold uppercase tracking-widest text-538-muted mb-3">Spray Chart</div>
-          {sprayPoints.length === 0 ? <p className="text-xs text-538-muted">No batted ball data available.</p> : <SprayChart sprayPoints={sprayPoints} selectedPitchType={selectedPitchType} batterId={batterId} batterName={batterName} teamAbbr={teamAbbr} />}
+        <div className="bg-surface border border-538-border p-4">
+          <div className="caps mb-3">Spray Chart</div>
+          {sprayPoints.length === 0 ? <p className="text-xs text-538-muted">No batted ball data available.</p> : <SprayChart sprayPoints={sprayPoints} selectedPitchType={selectedPitchType} stand={stand} batterId={batterId} batterName={batterName} teamAbbr={teamAbbr} />}
         </div>
       </div>
 

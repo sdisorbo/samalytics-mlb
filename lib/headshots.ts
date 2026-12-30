@@ -49,16 +49,16 @@ export async function loadHeadshot(id: Id): Promise<HTMLImageElement | null> {
 }
 
 /** Adds a credit strip under a card that used a Wikimedia photo. */
-export function withPhotoCredit(card: HTMLCanvasElement, id: Id): HTMLCanvasElement {
+export function withPhotoCredit(card: HTMLCanvasElement, id: Id, bg = '#0D1117', fg = '#9CA3AF'): HTMLCanvasElement {
   const photo = onWikimedia.has(String(id)) ? photos[String(id)] : undefined
   if (!photo) return card
   const size = Math.max(10, Math.round(card.width * 0.016))
   const out = document.createElement('canvas')
   out.width = card.width; out.height = card.height + size * 2
   const ctx = out.getContext('2d')!
-  ctx.fillStyle = '#0D1117'; ctx.fillRect(0, 0, out.width, out.height)
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, out.width, out.height)
   ctx.drawImage(card, 0, 0)
-  ctx.fillStyle = '#9CA3AF'; ctx.font = `${size}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillStyle = fg; ctx.font = `${size}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
   ctx.fillText(`Photo: ${photo.artist}, ${photo.license}, cropped, via Wikimedia Commons`, out.width / 2, card.height + size, out.width - size * 2)
   return out
 }
