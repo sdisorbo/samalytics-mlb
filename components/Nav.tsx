@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
 import GameTicker from './GameTicker'
 import SearchBar from './SearchBar'
+import SiteSwitcher from './SiteSwitcher'
 
 const CONTRACTS_URL = 'https://sdisorbo.github.io/samalytics-contracts/'
 
@@ -94,6 +95,7 @@ export default function Nav() {
             <img src="/logo-mark.svg" alt="" width={28} height={28} className="w-6 h-6 sm:w-7 sm:h-7" />
             <span>Samalytics<span className="font-normal text-538-muted"> | </span><span className="font-bold text-538-orange">MLB</span></span>
           </Link>
+          <div className="-ml-1.5"><SiteSwitcher /></div>
           <div className="flex items-center gap-1 ml-auto">
             <div id="pin-slot" />
             <SearchBar />
