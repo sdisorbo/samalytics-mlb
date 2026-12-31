@@ -9,6 +9,7 @@ const SITES = [
   { code: 'MLB',   href: 'https://samalytics-mlb.vercel.app' },
   { code: 'NFL',   href: 'https://samalytics-nfl.vercel.app' },
   { code: 'NCAAF', href: 'https://samalytics-ncaaf.vercel.app' },
+  { code: 'NCAAM', href: 'https://samalytics-ncaaf.vercel.app/ncaam' },
   { code: 'NHL',   href: 'https://samalytics-nhl.vercel.app' },
 ]
 
