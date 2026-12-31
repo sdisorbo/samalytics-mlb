@@ -61,6 +61,11 @@ def fetch_standings(season):
     return data.get("records", [])
 
 
+def fetch_regular_season_end(season):
+    """Date (YYYY-MM-DD) of the last regular-season day."""
+    return _get(f"/seasons/{season}", {"sportId": 1})["seasons"][0]["regularSeasonEndDate"]
+
+
 def fetch_schedule(season, start_date=None, end_date=None):
     """
     Fetch all completed regular-season game results for a season.

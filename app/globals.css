@@ -22,17 +22,17 @@
 }
 
 [data-theme="dark"] {
-  --color-bg:       #0D1117;
-  --color-surface:  #161B22;
-  --color-border:   #2A313C;
+  --color-bg:       #1D2125;
+  --color-surface:  #1D2125;
+  --color-border:   #3A4148;
   --color-text:     #E6EDF3;
   --color-muted:    #9CA3AF;
-  --color-accent:   #8B68B0;
-  --color-orange:   #8B68B0;
-  --color-blue:     #8B68B0;
+  --color-accent:   #5F9677;
+  --color-orange:   #5F9677;
+  --color-blue:     #5F9677;
   --color-green:    #8FBF9F;
   --color-red:      #B79BE0;
-  --color-hover:    #1C2230;
+  --color-hover:    #282E34;
   --low: 139, 104, 176;
   --high: 107, 141, 120;
 }
@@ -385,15 +385,15 @@ main h1.text-lg, main h1.text-xl, main h1.text-2xl, main h1.text-3xl {
 [data-theme="dark"] [style^="color: rgb(61, 64, 91)"],
 [data-theme="dark"] [style*="; color: rgb(61, 64, 91)"],
 [data-theme="dark"] [style^="color:#3D405B" i],
-[data-theme="dark"] [style*=";color:#3D405B" i] { color: #B79BE0 !important; }
+[data-theme="dark"] [style*=";color:#3D405B" i] { color: #8FBF9F !important; }
 [data-theme="dark"] [style*="background-color: rgb(61, 64, 91)"],
 [data-theme="dark"] [style*="background: rgb(61, 64, 91)"],
 [data-theme="dark"] [style*="background-color:#3D405B" i],
-[data-theme="dark"] [style*="background:#3D405B" i] { background-color: #5B4778 !important; }
+[data-theme="dark"] [style*="background:#3D405B" i] { background-color: #5F9677 !important; }
 [data-theme="dark"] [style*="border-color: rgb(61, 64, 91)"],
-[data-theme="dark"] [style*="border-color:#3D405B" i] { border-color: #5B4778 !important; }
-[data-theme="dark"] [fill="#3D405B" i] { fill: #5B4778; }
-[data-theme="dark"] [stroke="#3D405B" i] { stroke: #5B4778; }
+[data-theme="dark"] [style*="border-color:#3D405B" i] { border-color: #5F9677 !important; }
+[data-theme="dark"] [fill="#3D405B" i] { fill: #5F9677; }
+[data-theme="dark"] [stroke="#3D405B" i] { stroke: #5F9677; }
 [data-theme="dark"] [style^="color: rgb(20, 103, 235)"],
 [data-theme="dark"] [style*="; color: rgb(20, 103, 235)"],
 [data-theme="dark"] [style^="color:#1467EB" i],
@@ -436,3 +436,10 @@ main h1.text-lg, main h1.text-xl, main h1.text-2xl, main h1.text-3xl {
 [data-theme="dark"] [class~="bg-rose-500"] { background-color: #8B68B0 !important; }
 [data-theme="dark"] .elo-up { color: #8FBF9F; }
 [data-theme="dark"] .elo-down { color: #B79BE0; }
+
+/* remaining crimson fills and borders (buttons, dots) in dark mode */
+[data-theme="dark"] [style*="background-color: rgb(198, 40, 40)"],
+[data-theme="dark"] [style*="background: rgb(198, 40, 40)"] { background-color: #8B68B0 !important; }
+[data-theme="dark"] [style*="border-color: rgb(198, 40, 40)"],
+[data-theme="dark"] [style*="border: 2px solid rgb(198, 40, 40)"] { border-color: #8B68B0 !important; }
+[data-theme="dark"] .border-2[style*="rgb(198, 40, 40)"] { border-color: #8B68B0 !important; }

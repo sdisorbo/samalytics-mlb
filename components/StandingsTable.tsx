@@ -76,6 +76,7 @@ interface EnrichedStanding extends TeamStanding {
 interface Props {
   standings: TeamStanding[]
   teamWar?: Record<string, number>
+  status?: Record<string, string>
 }
 
 type ViewMode = 'flat' | 'division' | 'wildcard'
@@ -86,8 +87,8 @@ interface WcTeam extends EnrichedStanding {
   wcSpot: number | null // 1-3 = in WC, null = out or div leader
 }
 
-export default function StandingsTable({ standings, teamWar = {} }: Props) {
-  const [sortKey, setSortKey] = useState<StandingSortKey>('wins')
+export default function StandingsTable({ standings, teamWar = {}, status }: Props) {
+  const [sortKey, setSortKey] = useState<StandingSortKey>(status ? 'win_ws' : 'wins')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
   const [viewMode, setViewMode] = useState<ViewMode>('flat')
   const [search, setSearch] = useState('')
@@ -283,12 +284,12 @@ export default function StandingsTable({ standings, teamWar = {} }: Props) {
               ? wcGrouped.map(({ league, teams }) => (
                   <Fragment key={league}>
                     <tr className="division-header">
-                      <td colSpan={14} className="sticky left-0" style={{ borderLeft: `3px solid ${league === 'AL' ? '#457b9d' : '#e63946'}` }}>
+                      <td colSpan={14} className="sticky left-0" style={{ borderLeft: `3px solid ${league === 'AL' ? 'rgb(var(--low))' : 'rgb(var(--high))'}` }}>
                         {league === 'AL' ? 'American League' : 'National League'}
                       </td>
                     </tr>
                     {teams.map(row => (
-                      <TeamRow key={row.team_abbr} row={row} colStats={colStats} gb={null} wcMode wcGb={row.wcGb} isDivLeader={row.isDivLeader} wcSpot={row.wcSpot} />
+                      <TeamRow key={row.team_abbr} status={status?.[row.team_abbr]} row={row} colStats={colStats} gb={null} wcMode wcGb={row.wcGb} isDivLeader={row.isDivLeader} wcSpot={row.wcSpot} />
                     ))}
                   </Fragment>
                 ))
@@ -305,12 +306,12 @@ export default function StandingsTable({ standings, teamWar = {} }: Props) {
                       {teams.map((row, i) => {
                         const gb = i === 0 ? 0
                           : ((leader.wins - row.wins) + (row.losses - leader.losses)) / 2
-                        return <TeamRow key={row.team_abbr} row={row} colStats={colStats} gb={gb} />
+                        return <TeamRow key={row.team_abbr} status={status?.[row.team_abbr]} row={row} colStats={colStats} gb={gb} />
                       })}
                     </Fragment>
                   )
                 })
-              : rows!.map(row => <TeamRow key={row.team_abbr} row={row} colStats={colStats} gb={null} />)}
+              : rows!.map(row => <TeamRow key={row.team_abbr} status={status?.[row.team_abbr]} row={row} colStats={colStats} gb={null} />)}
           </tbody>
         </table>
       </div>
@@ -324,7 +325,8 @@ interface ColStats {
   ws: { median: number; max: number }
 }
 
-function TeamRow({ row, colStats, gb, wcMode, wcGb, isDivLeader, wcSpot }: {
+function TeamRow({ row, colStats, gb, wcMode, wcGb, isDivLeader, wcSpot, status }: {
+  status?: string
   row: EnrichedStanding; colStats: ColStats; gb: number | null
   wcMode?: boolean; wcGb?: number | null; isDivLeader?: boolean; wcSpot?: number | null
 }) {
@@ -342,11 +344,16 @@ function TeamRow({ row, colStats, gb, wcMode, wcGb, isDivLeader, wcSpot }: {
           <Link href={`/teams/${row.team_abbr}`} className="font-medium text-538-text hover:text-538-accent transition-colors">
             {row.team}
           </Link>
+          {status && (
+            <span className="caps text-2xs whitespace-nowrap" style={status === 'Champions' ? { color: 'rgb(var(--high))' } : { color: 'var(--color-muted)' }}>
+              {status}
+            </span>
+          )}
           {wcMode && isDivLeader && (
             <span className="text-2xs font-bold px-1 py-px rounded" style={{ background: '#3c999e22', color: '#3c999e' }}>DIV</span>
           )}
           {wcMode && !isDivLeader && wcSpot != null && wcSpot <= 3 && (
-            <span className="text-2xs font-bold px-1 py-px rounded" style={{ background: '#e6394622', color: '#e63946' }}>WC{wcSpot}</span>
+            <span className="text-2xs font-bold px-1 py-px rounded" style={{ background: 'rgba(var(--high), .2)', color: 'var(--color-text)' }}>WC{wcSpot}</span>
           )}
         </div>
       </td>
@@ -384,7 +391,7 @@ function TeamRow({ row, colStats, gb, wcMode, wcGb, isDivLeader, wcSpot }: {
             ? <span className="text-2xs font-bold text-538-muted">DIV</span>
             : wcGb != null && wcGb <= 0
               // In the wild card: show "In" for cutoff team, "+X.X" lead for teams ahead
-              ? <span className="font-semibold" style={{ color: '#e63946' }}>
+              ? <span className="font-semibold" style={{ color: 'rgb(var(--high))' }}>
                   {wcGb === 0 ? 'In' : `+${Math.abs(wcGb).toFixed(1)}`}
                 </span>
               // Out: games behind the 3rd WC spot

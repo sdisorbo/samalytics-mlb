@@ -19,7 +19,7 @@ N_PLAYOFF_SIMS = 1000
 # Allow running directly from /src or from the project root
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from fetch_data import fetch_teams, fetch_standings, fetch_schedule, fetch_remaining_schedule
+from fetch_data import fetch_teams, fetch_standings, fetch_schedule, fetch_remaining_schedule, fetch_regular_season_end
 from elo_model import build_ratings, regress_to_mean, get_7day_elo_change, INITIAL_RATING
 from playoff_sim import run_simulations
 from pitchers import process_pitchers
@@ -184,6 +184,9 @@ def main():
         standings_records, teams, ratings, history, sim_results
     )
     export.export_standings(standings_output)
+    season_end = fetch_regular_season_end(SEASON)
+    if date.today().isoformat() > season_end:
+        export.export_final_standings(standings_output, SEASON, season_end)
     export.export_ratings_history(history)
     export.export_pitchers(pitchers)
     export.export_players(players)

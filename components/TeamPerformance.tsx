@@ -21,7 +21,7 @@ const PINK      = '#9B405A'   // pink — negative RV boxes
 const GOLD      = '#C9A22A'   // actual runs line
 const BROWN     = '#7B5230'   // expected runs line
 const SHADE_POS = 'rgba(46, 125, 50, 0.22)'    // green — actual > expected
-const SHADE_NEG = 'rgba(198, 40, 40, 0.22)'    // red   — actual < expected
+const SHADE_NEG = 'rgba(var(--low), 0.22)'    // purple — actual < expected
 
 // ── Date helpers ──────────────────────────────────────────────────────────────
 function dateToTs(dateStr: string): number {
@@ -88,7 +88,7 @@ function BoxShape(props: Record<string, unknown>) {
 
 // ── Fill-between customized layer ─────────────────────────────────────────────
 // Draws trapezoids between expected_runs and actual_runs on the runs axis,
-// green where team scored more than expected, red where they fell short.
+// green where team scored more than expected, purple where they fell short.
 function FillBetween({
   xAxisMap,
   yAxisMap,
@@ -384,7 +384,7 @@ export default function TeamPerformance({ logs }: { logs: TeamGameLog[] }) {
           </div>
         </div>
         <div className="text-[10px] text-538-muted mb-3 opacity-70">
-          Green fill = scored more than expected (timely hitting / luck). Red fill = underperformed at-bat quality (left runners on base).
+          Green fill = scored more than expected (timely hitting / luck). Purple fill = underperformed at-bat quality (left runners on base).
         </div>
 
         <ResponsiveContainer width="100%" height={400}>

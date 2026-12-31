@@ -48,6 +48,15 @@ export function getStandings(): TeamStanding[] {
   return readJson<TeamStanding[]>('standings.json')
 }
 
+/** Standings and odds as they stood on the last day of the regular season. */
+export function getFinalStandings(): { season: number; as_of: string; standings: TeamStanding[] } | null {
+  try {
+    return readJson('standings_final.json')
+  } catch {
+    return null
+  }
+}
+
 export function getRatingsHistory(): TeamRatingsHistory {
   return readJson<TeamRatingsHistory>('team_ratings_history.json')
 }

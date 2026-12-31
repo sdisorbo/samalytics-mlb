@@ -42,6 +42,19 @@ def export_standings(standings_list):
     _write("standings.json", standings_list)
 
 
+def export_final_standings(standings_list, season, season_end):
+    """
+    Keep a copy of the standings and odds from the end of the regular season.
+    Written once per season, on the first run after the last regular-season day.
+    """
+    path = os.path.join(OUTPUT_DIR, "standings_final.json")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            if json.load(f).get("season") == season:
+                return
+    _write("standings_final.json", {"season": season, "as_of": season_end, "standings": standings_list})
+
+
 def export_ratings_history(history_dict):
     """
     Export team_ratings_history.json
