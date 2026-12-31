@@ -448,3 +448,9 @@ main h1.text-lg, main h1.text-xl, main h1.text-2xl, main h1.text-3xl {
 .logo-dark { display: none; }
 [data-theme="dark"] .logo-dark { display: block; }
 [data-theme="dark"] .logo-light { display: none; }
+
+/* Elo lines draw in left to right, at the same pace as the NHL chart */
+@keyframes elo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes elo-fade { from { opacity: 0; } to { opacity: 1; } }
+.elo-line .recharts-line-curve { stroke-dasharray: 1; animation: elo-draw 2.2s ease-in-out both; }
+.elo-dot { animation: elo-fade 0.2s 2.1s both; }

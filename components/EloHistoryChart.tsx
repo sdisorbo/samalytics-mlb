@@ -25,14 +25,14 @@ interface Props {
 
 // ── Season scaffold ────────────────────────────────────────────────────────────
 
-/** Generate weekly date strings (every 7 days) from start to end inclusive. */
-function weeklyScaffold(start: string, end: string): string[] {
+/** Every date from start to end inclusive. */
+function dailyScaffold(start: string, end: string): string[] {
   const dates: string[] = []
   const cur = new Date(start + 'T12:00:00Z')
   const last = new Date(end + 'T12:00:00Z')
   while (cur <= last) {
     dates.push(cur.toISOString().slice(0, 10))
-    cur.setUTCDate(cur.getUTCDate() + 7)
+    cur.setUTCDate(cur.getUTCDate() + 1)
   }
   return dates
 }
@@ -57,7 +57,7 @@ function buildChartData(history: TeamRatingsHistory, selected: string[], allTeam
   const year = inferYear(history)
   const seasonStart = `${year}-03-20`
   // Fixed X-axis: opening day (late March) through end of regular season (early Oct)
-  const scaffold = weeklyScaffold(seasonStart, `${year}-10-05`)
+  const scaffold = dailyScaffold(seasonStart, `${year}-10-05`)
 
   // Collect all real data points; normalize sentinel dates to season start
   const dateMap = new Map<string, Record<string, number>>()
@@ -101,17 +101,28 @@ function buildChartData(history: TeamRatingsHistory, selected: string[], allTeam
       for (const abbr of allTeams) {
         if (lastVal[abbr] != null) row[abbr] = lastVal[abbr]
       }
-      const vals = allTeams.map(a => row[a] as number | undefined).filter((v): v is number => v != null)
-      if (vals.length) {
-        row.leagueHigh = Math.max(...vals)
-        row.leagueLow  = Math.min(...vals)
-      }
     }
 
     return row
   })
 
-  return rows.map(row => {
+  // 7-day average, the same smoothing as the NHL Elo chart
+  const smoothed = rows.map((row, i) => {
+    const out: Record<string, unknown> = { date: row.date }
+    for (const abbr of allTeams) {
+      if (row[abbr] == null) continue
+      const near = rows.slice(Math.max(0, i - 3), i + 4).map(r => r[abbr] as number | undefined).filter((v): v is number => v != null)
+      out[abbr] = near.reduce((sum, v) => sum + v, 0) / near.length
+    }
+    const vals = allTeams.map(a => out[a] as number | undefined).filter((v): v is number => v != null)
+    if (vals.length) {
+      out.leagueHigh = Math.max(...vals)
+      out.leagueLow = Math.min(...vals)
+    }
+    return out
+  })
+
+  return smoothed.map(row => {
     const out: Record<string, unknown> = {
       date:       row.date,
       leagueHigh: row.leagueHigh,
@@ -330,6 +341,7 @@ export default function EloHistoryChart({ history, topTeams, allTeams }: Props) 
               activeDot={false}
               legendType="none"
               type="monotone"
+              isAnimationActive={false}
               connectNulls
             />
             <Line
@@ -341,6 +353,7 @@ export default function EloHistoryChart({ history, topTeams, allTeams }: Props) 
               activeDot={false}
               legendType="none"
               type="monotone"
+              isAnimationActive={false}
               connectNulls
             />
 
@@ -362,12 +375,17 @@ export default function EloHistoryChart({ history, topTeams, allTeams }: Props) 
                   stroke={color}
                   strokeWidth={2}
                   connectNulls
+                  // drawn in by CSS (.elo-line): recharts' own animation stalls with several lines
+                  isAnimationActive={false}
+                  className="elo-line"
+                  pathLength={1}
                   activeDot={{ r: 4, fill: color }}
                   dot={(dotProps: Record<string, unknown>) => {
                     if ((dotProps.index as number) !== termIdx) return <g key={dotProps.key as string} />
                     return (
                       <circle
                         key={dotProps.key as string}
+                        className="elo-dot"
                         cx={dotProps.cx as number}
                         cy={dotProps.cy as number}
                         r={5}
