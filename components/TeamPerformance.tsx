@@ -1,196 +1,14 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import {
-  ComposedChart,
-  Scatter,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-  Customized,
-} from 'recharts'
-import type { TeamGameLog, TeamGame } from '../lib/types'
+import { useState } from 'react'
+import { Section, Stats, shade, useNarrow } from './player/parts'
+import type { TeamGameLog } from '../lib/types'
 
-// ── Palette ───────────────────────────────────────────────────────────────────
-const TURQ      = '#3C999E'   // turquoise — positive RV boxes
-const PINK      = '#9B405A'   // pink — negative RV boxes
-const GOLD      = '#C9A22A'   // actual runs line
-const BROWN     = '#7B5230'   // expected runs line
-const SHADE_POS = 'rgba(46, 125, 50, 0.22)'    // green — actual > expected
-const SHADE_NEG = 'rgba(var(--low), 0.22)'    // purple — actual < expected
-
-// ── Date helpers ──────────────────────────────────────────────────────────────
-function dateToTs(dateStr: string): number {
-  return new Date(dateStr + 'T12:00:00Z').getTime()
-}
-function fmtTick(ts: number): string {
-  return new Date(ts).toLocaleDateString('en-US', {
-    month: 'short', day: 'numeric', timeZone: 'UTC',
-  })
-}
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-interface PlayerPoint {
-  x:        number   // timestamp — recharts numeric x
-  rv:       number   // absolute y position (avgRuns + rawRv) for chart placement
-  rawRv:    number   // original per-batter RV, used for color and tooltip
-  name:     string
-  pa:       number
-  date:     string
-  opponent: string
-  home:     boolean
-}
-
-interface GameLine {
-  x:             number   // timestamp
-  date:          string
-  top9rv:        number   // sum of RV for the 9 batters with the most PAs
-  expected_runs: number   // avg_runs + top9rv  (absolute scale)
-  actual_runs:   number | null
-}
-
-// ── Module-level hover callbacks (lets BoxShape reach component state) ─────────
-// Stable function references reassigned each render — safe because recharts
-// calls shape functions synchronously during paint, not on stale closures.
-const _hover = {
-  enter: null as ((p: PlayerPoint, x: number, y: number) => void) | null,
-  leave: null as (() => void) | null,
-}
-
-// ── Square box shape ──────────────────────────────────────────────────────────
-function BoxShape(props: Record<string, unknown>) {
-  const { cx, cy, payload } = props as { cx: number; cy: number; payload: PlayerPoint }
-  const isPos = payload.rawRv >= 0   // colour based on original RV, not absolute position
-  const s = 9
-  return (
-    <rect
-      x={cx - s / 2}
-      y={cy - s / 2}
-      width={s}
-      height={s}
-      fill={isPos ? TURQ : PINK}
-      fillOpacity={0.35}
-      stroke={isPos ? TURQ : PINK}
-      strokeWidth={0.8}
-      rx={1}
-      style={{ cursor: 'crosshair' }}
-      onMouseEnter={(e: React.MouseEvent) =>
-        _hover.enter?.(payload, e.clientX, e.clientY)
-      }
-      onMouseLeave={() => _hover.leave?.()}
-    />
-  )
-}
-
-// ── Fill-between customized layer ─────────────────────────────────────────────
-// Draws trapezoids between expected_runs and actual_runs on the runs axis,
-// green where team scored more than expected, purple where they fell short.
-function FillBetween({
-  xAxisMap,
-  yAxisMap,
-  lineData,
-}: {
-  xAxisMap?: Record<string, { scale: (v: number) => number }>
-  yAxisMap?: Record<string, { scale: (v: number) => number }>
-  lineData: GameLine[]
-}) {
-  const xScale = xAxisMap ? Object.values(xAxisMap)[0]?.scale : null
-  // Use the "runs" axis (first entry in yAxisMap)
-  const yScale = yAxisMap ? Object.values(yAxisMap)[0]?.scale : null
-  if (!xScale || !yScale) return null
-
-  const pts = lineData.filter((d) => d.actual_runs != null)
-  if (pts.length < 2) return null
-
-  return (
-    <g>
-      {pts.slice(0, -1).map((d, i) => {
-        const n = pts[i + 1]
-        const avgGap =
-          ((d.actual_runs! - d.expected_runs) + (n.actual_runs! - n.expected_runs)) / 2
-        const x1 = xScale(d.x),  x2 = xScale(n.x)
-        const yExp1 = yScale(d.expected_runs), yExp2 = yScale(n.expected_runs)
-        const yAct1 = yScale(d.actual_runs!),  yAct2 = yScale(n.actual_runs!)
-        return (
-          <polygon
-            key={i}
-            points={`${x1},${yExp1} ${x2},${yExp2} ${x2},${yAct2} ${x1},${yAct1}`}
-            fill={avgGap >= 0 ? SHADE_POS : SHADE_NEG}
-          />
-        )
-      })}
-    </g>
-  )
-}
-
-// ── Summary card ──────────────────────────────────────────────────────────────
-function SummaryCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="border border-538-border rounded bg-surface p-3 text-center">
-      <div className="text-[10px] uppercase tracking-wider text-538-muted mb-0.5">{label}</div>
-      <div className="text-lg font-black text-538-text tabular-nums">{value}</div>
-      {sub && <div className="text-[10px] text-538-muted mt-0.5">{sub}</div>}
-    </div>
-  )
-}
-
-// ── Season leaderboard ────────────────────────────────────────────────────────
-function TopBattersTable({ games }: { games: TeamGame[] }) {
-  const rows = useMemo(() => {
-    const agg: Record<string, { rv: number; pa: number; games: number }> = {}
-    for (const g of games) {
-      for (const b of g.batters) {
-        if (!agg[b.name]) agg[b.name] = { rv: 0, pa: 0, games: 0 }
-        agg[b.name].rv    += b.rv
-        agg[b.name].pa    += b.pa
-        agg[b.name].games += 1
-      }
-    }
-    return Object.entries(agg)
-      .map(([name, s]) => ({ name, ...s }))
-      .sort((a, b) => b.rv - a.rv)
-      .slice(0, 15)
-  }, [games])
-
-  return (
-    <div className="border border-538-border rounded bg-surface overflow-hidden">
-      <div className="px-3 py-2 border-b border-538-border text-[11px] font-bold text-538-text uppercase tracking-wider">
-        Season RV Leaders
-      </div>
-      <table className="w-full text-[11px]">
-        <thead>
-          <tr className="text-[9px] uppercase tracking-wider text-538-muted border-b border-538-border">
-            <th className="text-left px-3 py-1.5">#</th>
-            <th className="text-left px-2 py-1.5">Batter</th>
-            <th className="text-right px-2 py-1.5">G</th>
-            <th className="text-right px-2 py-1.5">PA</th>
-            <th className="text-right px-3 py-1.5">RV</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.name} className="border-t border-538-border/40">
-              <td className="px-3 py-1 text-538-muted">{i + 1}</td>
-              <td className="px-2 py-1 font-semibold text-538-text">{r.name}</td>
-              <td className="px-2 py-1 text-right tabular-nums text-538-muted">{r.games}</td>
-              <td className="px-2 py-1 text-right tabular-nums text-538-muted">{r.pa}</td>
-              <td
-                className="px-3 py-1 text-right font-bold tabular-nums"
-                style={{ color: r.rv >= 0 ? TURQ : PINK }}
-              >
-                {r.rv >= 0 ? '+' : ''}{r.rv.toFixed(3)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
+const WINDOW = 10
+const HIGH = 'rgb(var(--high))'
+const LOW = 'rgb(var(--low))'
+const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+const signed = (n: number, digits = 1) => `${n >= 0 ? '+' : ''}${n.toFixed(digits)}`
 
 // ── MLB team abbreviations allowlist (30 franchises, covers API variants) ─────
 const MLB_TEAMS = new Set([
@@ -200,310 +18,140 @@ const MLB_TEAMS = new Set([
   'STL','TB','TBR','TEX','TOR','WSH','WSN','WAS',
 ])
 
-// ── Main component ────────────────────────────────────────────────────────────
 export default function TeamPerformance({ logs }: { logs: TeamGameLog[] }) {
-  const teams = useMemo(
-    () => logs.map((l) => l.team).filter((t) => MLB_TEAMS.has(t)).sort(),
-    [logs],
-  )
-  const [selectedTeam, setSelectedTeam] = useState<string>(teams[0] ?? '')
+  const narrow = useNarrow()
+  const teams = logs.map(l => l.team).filter(t => MLB_TEAMS.has(t)).sort()
+  const [team, setTeam] = useState(teams[0] ?? '')
+  const [picked, setPicked] = useState<number | null>(null)
 
-  // Floating tooltip state for individual box hover
-  const [hoveredPlayer, setHoveredPlayer] = useState<PlayerPoint | null>(null)
-  const [tipPos, setTipPos] = useState({ x: 0, y: 0 })
+  const all = logs.find(l => l.team === team)?.games ?? []
+  const games = all.filter(g => g.date >= `${g.date.slice(0, 4)}-03-25` && g.actual_runs != null) // no preseason
+  if (!games.length) return <p className="text-sm text-538-muted">No game data for this team.</p>
 
-  // Wire up module-level hover callbacks every render (cheap, safe)
-  _hover.enter = (p, x, y) => {
-    setHoveredPlayer(p)
-    setTipPos({ x, y })
-  }
-  _hover.leave = () => setHoveredPlayer(null)
+  const avg = games.reduce((s, g) => s + g.actual_runs!, 0) / games.length
+  // lineup run value: the nine batters with the most plate appearances
+  const value = games.map(g => [...g.batters].sort((a, b) => b.pa - a.pa).slice(0, 9).reduce((s, b) => s + b.rv, 0))
+  const expected = value.map(v => avg + v)
+  const rolling = (arr: number[]) => arr.map((_, i) => {
+    const part = arr.slice(Math.max(0, i - WINDOW + 1), i + 1)
+    return part.reduce((s, v) => s + v, 0) / part.length
+  })
+  const start = Math.min(WINDOW, games.length) - 1 // wait for a full window so April doesn't spike
+  const scored = rolling(games.map(g => g.actual_runs!)).slice(start)
+  const deserved = rolling(expected).slice(start)
 
-  const teamLog = useMemo(
-    () => logs.find((l) => l.team === selectedTeam),
-    [logs, selectedTeam],
-  )
+  const W = narrow ? 360 : 960
+  const H = 260, L = 26, R = 8, T = 10, B = 20
+  const lo = Math.floor(Math.min(...scored, ...deserved))
+  const hi = Math.ceil(Math.max(...scored, ...deserved))
+  const n = games.length
+  const x = (i: number) => L + (i / Math.max(scored.length - 1, 1)) * (W - L - R)
+  const y = (v: number) => T + (1 - (v - lo) / (hi - lo || 1)) * (H - T - B)
+  const line = (arr: number[]) => `M${arr.map((v, i) => `${x(i)},${y(v)}`).join('L')}`
+  const between = `${line(scored)}L${deserved.map((v, i) => `${x(i)},${y(v)}`).reverse().join('L')}Z`
+  const months = games.slice(start).map((g, i) => ({ i, m: g.date.slice(0, 7) })).filter((g, k, a) => k > 0 && g.m !== a[k - 1].m)
 
-  // Season average runs (computed first so scatterData can use it)
-  const avgRuns = useMemo(() => {
-    if (!teamLog) return null
-    const arr = teamLog.games.filter((g) => g.actual_runs != null).map((g) => g.actual_runs!)
-    return arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null
-  }, [teamLog])
+  // per-game bars
+  const BH = 120
+  const peak = Math.max(...value.map(Math.abs), 1)
+  const slot = (W - L - R) / n
+  const sel = picked != null && picked < n ? picked : n - 1
+  const game = games[sel]
 
-  // Per-player scatter points — ALL batters shown, y = avgRuns + rawRv so boxes
-  // float around the expected-runs line. rawRv drives colour and tooltip.
-  // Top-9 restriction is only for the smooth line calculation.
-  const scatterData = useMemo<PlayerPoint[]>(() => {
-    if (!teamLog || avgRuns == null) return []
-    return teamLog.games
-      .filter((g) => g.date >= `${g.date.slice(0, 4)}-03-25`) // exclude preseason
-      .flatMap((g) =>
-        g.batters.map((b) => ({
-          x:        dateToTs(g.date),
-          rv:       avgRuns + b.rv,   // absolute y for chart placement
-          rawRv:    b.rv,             // original value for colour + tooltip
-          name:     b.name,
-          pa:       b.pa,
-          date:     g.date,
-          opponent: g.opponent,
-          home:     g.home,
-        })),
-      )
-  }, [teamLog, avgRuns])
-
-  // Per-game aggregate line data.
-  // top9rv = RV sum of the 9 batters with the most PAs (excludes late subs).
-  // expected_runs and actual_runs are smoothed with a 5-game centred rolling
-  // average so the lines are less volatile game-to-game.
-  const lineData = useMemo(() => {
-    if (!teamLog || avgRuns == null) return [] as GameLine[]
-
-    // Build raw per-game values first (exclude preseason — before Mar 25)
-    const raw = teamLog.games
-      .filter((g) => g.date >= `${g.date.slice(0, 4)}-03-25`)
-      .map((g) => {
-      const top9rv = [...g.batters]
-        .sort((a, b) => b.pa - a.pa)
-        .slice(0, 9)
-        .reduce((s, b) => s + b.rv, 0)
-      return {
-        x:            dateToTs(g.date),
-        date:         g.date,
-        top9rv,
-        expected_runs: avgRuns + top9rv,
-        actual_runs:  g.actual_runs,
-      }
-    })
-
-    // 5-game centred rolling average helper
-    const WINDOW = 5
-    const half = Math.floor(WINDOW / 2)
-    const smooth = (arr: (number | null)[], i: number): number | null => {
-      const slice: number[] = []
-      for (let j = Math.max(0, i - half); j <= Math.min(arr.length - 1, i + half); j++) {
-        if (arr[j] != null) slice.push(arr[j] as number)
-      }
-      return slice.length ? slice.reduce((s, v) => s + v, 0) / slice.length : null
+  const totals: Record<string, { rv: number; pa: number }> = {}
+  for (const g of games) {
+    for (const b of g.batters) {
+      totals[b.name] ??= { rv: 0, pa: 0 }
+      totals[b.name].rv += b.rv
+      totals[b.name].pa += b.pa
     }
-
-    const expArr = raw.map((d) => d.expected_runs)
-    const actArr = raw.map((d) => d.actual_runs)
-
-    return raw.map((d, i) => ({
-      ...d,
-      expected_runs: smooth(expArr, i) ?? d.expected_runs,
-      actual_runs:   smooth(actArr, i),
-    }))
-  }, [teamLog, avgRuns])
-
-  // Summary stats
-  const summary = useMemo(() => {
-    if (!lineData.length) return null
-    const rvSum    = lineData.reduce((s, d) => s + d.top9rv, 0)
-    const posGames = lineData.filter((d) => d.top9rv > 0).length
-    const overperf = lineData.filter(
-      (d) => d.actual_runs != null && d.actual_runs > d.expected_runs,
-    ).length
-    const best = [...lineData].sort((a, b) => b.expected_runs - a.expected_runs)[0]
-    return { rvSum, posGames, overperf, best, n: lineData.length }
-  }, [lineData])
-
-  if (!teamLog) {
-    return <div className="text-538-muted text-sm">No data for selected team.</div>
   }
+  const leaders = Object.entries(totals).sort((a, b) => b[1].rv - a[1].rv).slice(0, 10)
+  const top = Math.max(...leaders.map(([, v]) => Math.abs(v.rv)), 1)
+  const total = value.reduce((s, v) => s + v, 0)
+  const axis = { fontSize: 10, fontFamily: 'var(--font-mono)', fill: 'var(--color-muted)' }
 
   return (
-    <div className="space-y-4">
-
-      {/* Controls */}
-      <div className="flex flex-wrap gap-3 items-end">
-        <div>
-          <label className="text-[10px] uppercase tracking-wider text-538-muted block mb-1">Team</label>
-          <select
-            value={selectedTeam}
-            onChange={(e) => setSelectedTeam(e.target.value)}
-            className="px-2 py-1.5 text-sm bg-538-bg border border-538-border rounded text-538-text outline-none focus:border-538-orange"
-          >
-            {teams.map((t) => <option key={t} value={t}>{t}</option>)}
+    <div className="space-y-10">
+      <Section title="Runs scored vs. runs earned at the plate" sub={`Runs per game, ${WINDOW}-game average`}
+        right={teams.length > 1 ? (
+          <select value={team} onChange={e => { setTeam(e.target.value); setPicked(null) }} aria-label="Team"
+            className="px-2 py-1 text-sm bg-538-bg border border-538-border text-538-text">
+            {teams.map(t => <option key={t}>{t}</option>)}
           </select>
+        ) : undefined}>
+        <Stats items={[
+          { label: 'Runs / game', value: avg.toFixed(1), sub: `${n} games` },
+          { label: 'Lineup value', value: signed(total), sub: 'runs, season' },
+          { label: 'Good days', value: `${value.filter(v => v > 0).length}`, sub: 'positive lineup value' },
+          { label: 'Beat it', value: `${games.filter((g, i) => g.actual_runs! > expected[i]).length}`, sub: 'scored more than earned' },
+        ]} />
+
+        <div className="caps flex flex-wrap gap-x-4 mt-4 mb-1">
+          <span><b style={{ color: 'var(--color-text)' }}>━</b> Scored</span>
+          <span><b>┅</b> Earned</span>
+          <span><b style={{ color: HIGH }}>■</b> Scored more</span>
+          <span><b style={{ color: LOW }}>■</b> Scored less</span>
         </div>
-        {summary && (
-          <div className="text-[11px] text-538-muted self-center">
-            {summary.n} games · avg {avgRuns?.toFixed(1)} runs/game
-          </div>
-        )}
-      </div>
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Runs scored against runs earned at the plate">
+          {Array.from({ length: hi - lo + 1 }, (_, k) => lo + k).map(v => (
+            <g key={v}>
+              <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" strokeWidth="0.6" />
+              <text x={L - 5} y={y(v) + 3} textAnchor="end" {...axis}>{v}</text>
+            </g>
+          ))}
+          {months.map(({ i }) => <text key={i} x={x(i)} y={H - 4} textAnchor="middle" {...axis}>{day(games[i + start].date).split(' ')[0]}</text>)}
+          {/* the area between the lines, clipped to whichever side of "earned" it falls on */}
+          <clipPath id="scored-more"><path d={`${line(deserved)}L${W - R},0L${L},0Z`} /></clipPath>
+          <clipPath id="scored-less"><path d={`${line(deserved)}L${W - R},${H}L${L},${H}Z`} /></clipPath>
+          <path d={between} fill={HIGH} opacity="0.35" clipPath="url(#scored-more)" />
+          <path d={between} fill={LOW} opacity="0.35" clipPath="url(#scored-less)" />
+          <path d={line(deserved)} fill="none" stroke="var(--color-muted)" strokeWidth="1.5" strokeDasharray="4 3" />
+          <path d={line(scored)} fill="none" stroke="var(--color-text)" strokeWidth="2" />
+        </svg>
+      </Section>
 
-      {/* Summary cards */}
-      {summary && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <SummaryCard
-            label="Season RV"
-            value={(summary.rvSum >= 0 ? '+' : '') + summary.rvSum.toFixed(3)}
-            sub={`${summary.n} games`}
-          />
-          <SummaryCard
-            label="Positive RV Games"
-            value={`${summary.posGames} / ${summary.n}`}
-            sub={`${Math.round((summary.posGames / summary.n) * 100)}%`}
-          />
-          <SummaryCard
-            label="Outperformed RV"
-            value={`${summary.overperf} / ${summary.n}`}
-            sub="scored > RV predicted"
-          />
-          <SummaryCard
-            label="Best Expected Game"
-            value={summary.best ? summary.best.expected_runs.toFixed(1) + ' R' : '—'}
-            sub={summary.best ? fmtTick(summary.best.x) : undefined}
-          />
+      <Section title="Game by game" sub="Lineup run value in each game. Tap a bar to see the hitters.">
+        <svg viewBox={`0 0 ${W} ${BH}`} className="w-full h-auto cursor-pointer" role="img" aria-label="Lineup run value by game"
+          onPointerDown={e => {
+            const box = e.currentTarget.getBoundingClientRect()
+            const px = ((e.clientX - box.left) / box.width) * W
+            setPicked(Math.max(0, Math.min(n - 1, Math.floor((px - L) / slot))))
+          }}>
+          {value.map((v, i) => {
+            const h = (Math.abs(v) / peak) * (BH / 2 - 4)
+            return <rect key={i} x={L + i * slot} width={Math.max(slot - 0.5, 0.8)} y={v >= 0 ? BH / 2 - h : BH / 2} height={h}
+              fill={i === sel ? 'var(--color-text)' : v >= 0 ? HIGH : LOW} />
+          })}
+          <line x1={L} x2={W - R} y1={BH / 2} y2={BH / 2} stroke="var(--color-text)" strokeWidth="0.8" />
+        </svg>
+        <div className="flex items-center justify-between gap-3 mt-3 mb-2">
+          <button className="caps px-2.5 py-1 border border-538-border" onClick={() => setPicked(Math.max(0, sel - 1))} aria-label="Previous game">←</button>
+          <p className="text-sm text-center">
+            <strong>{day(game.date)} {game.home ? 'vs' : 'at'} {game.opponent}</strong>
+            <span className="block text-538-muted font-mono text-xs">{game.actual_runs} runs, lineup {signed(value[sel])}</span>
+          </p>
+          <button className="caps px-2.5 py-1 border border-538-border" onClick={() => setPicked(Math.min(n - 1, sel + 1))} aria-label="Next game">→</button>
         </div>
-      )}
-
-      {/* Chart */}
-      <div className="border border-538-border rounded bg-surface p-4">
-
-        {/* Legend */}
-        <div className="flex flex-wrap items-center gap-5 mb-1 text-[11px] text-538-muted">
-          <div className="flex items-center gap-1.5">
-            <svg width="9" height="9"><rect width="9" height="9" fill={TURQ} fillOpacity={0.5} rx="1" /></svg>
-            <span>Positive RV player</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <svg width="9" height="9"><rect width="9" height="9" fill={PINK} fillOpacity={0.5} rx="1" /></svg>
-            <span>Negative RV player</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <svg width="18" height="9"><line x1="0" y1="4.5" x2="18" y2="4.5" stroke={BROWN} strokeWidth="2" /></svg>
-            <span>Expected runs (avg + top-9 RV)</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <svg width="18" height="9"><line x1="0" y1="4.5" x2="18" y2="4.5" stroke={GOLD} strokeWidth="2" strokeDasharray="5 3" /></svg>
-            <span>Actual runs scored</span>
-          </div>
+        <div className="grid sm:grid-cols-2 gap-x-6">
+          {[...game.batters].sort((a, b) => b.rv - a.rv).map(b => (
+            <div key={b.name} className="flex justify-between gap-2 border-b border-538-border py-1 text-sm">
+              <span>{b.name} <span className="text-538-muted text-xs">{b.pa} PA</span></span>
+              <span className="font-mono px-1.5" style={{ background: shade(b.rv / 2) }}>{signed(b.rv, 2)}</span>
+            </div>
+          ))}
         </div>
-        <div className="text-[10px] text-538-muted mb-3 opacity-70">
-          Green fill = scored more than expected (timely hitting / luck). Purple fill = underperformed at-bat quality (left runners on base).
-        </div>
+      </Section>
 
-        <ResponsiveContainer width="100%" height={400}>
-          <ComposedChart margin={{ top: 8, right: 16, bottom: 8, left: 4 }}>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="rgba(255,255,255,0.06)"
-              vertical={false}
-            />
-            <XAxis
-              dataKey="x"
-              type="number"
-              scale="time"
-              domain={['dataMin', 'dataMax']}
-              tick={{ fontSize: 10, fill: '#888' }}
-              tickLine={false}
-              tickFormatter={fmtTick}
-              ticks={(() => {
-                // One tick per calendar month present in the data
-                const seen = new Set<string>()
-                return lineData
-                  .filter((d) => {
-                    const mo = d.date.slice(0, 7)
-                    if (seen.has(mo)) return false
-                    seen.add(mo)
-                    return true
-                  })
-                  .map((d) => d.x)
-              })()}
-            />
-            <YAxis
-              tick={{ fontSize: 10, fill: '#888' }}
-              tickLine={false}
-              axisLine={false}
-              label={{ value: 'Runs', angle: -90, position: 'insideLeft', offset: 14, fontSize: 10, fill: '#888' }}
-              domain={([min, max]: [number, number]) => [Math.max(0, Math.floor(min) - 1), Math.ceil(max) + 1]}
-            />
-
-            {avgRuns != null && (
-              <ReferenceLine y={avgRuns} stroke="rgba(150,150,150,0.35)" strokeWidth={1} strokeDasharray="4 4"
-                label={{ value: `Avg ${avgRuns.toFixed(1)}`, position: 'right', fontSize: 9, fill: '#888' }}
-              />
-            )}
-
-            {/* Shaded area between team_rv and runs_delta */}
-            <Customized
-              component={(props: Record<string, unknown>) => (
-                <FillBetween
-                  xAxisMap={props.xAxisMap as Parameters<typeof FillBetween>[0]['xAxisMap']}
-                  yAxisMap={props.yAxisMap as Parameters<typeof FillBetween>[0]['yAxisMap']}
-                  lineData={lineData}
-                />
-              )}
-            />
-
-            {/* Per-player scatter boxes — hover for name + RV */}
-            <Scatter
-              data={scatterData}
-              dataKey="rv"
-              shape={<BoxShape />}
-              isAnimationActive={false}
-            />
-
-            {/* Expected runs (avg + top-9 RV) — brown solid */}
-            <Line
-              data={lineData}
-              dataKey="expected_runs"
-              type="monotone"
-              stroke={BROWN}
-              strokeWidth={2}
-              dot={false}
-              connectNulls
-              isAnimationActive={false}
-            />
-
-            {/* Actual runs scored — gold dashed */}
-            <Line
-              data={lineData}
-              dataKey="actual_runs"
-              type="monotone"
-              stroke={GOLD}
-              strokeWidth={1.5}
-              strokeDasharray="5 3"
-              dot={false}
-              connectNulls
-              isAnimationActive={false}
-            />
-
-            {/* Suppress the default axis-snapping tooltip */}
-            <Tooltip content={() => null} cursor={false} />
-          </ComposedChart>
-        </ResponsiveContainer>
-      </div>
-
-      {/* Floating player tooltip — follows the mouse over scatter boxes */}
-      {hoveredPlayer && (
-        <div
-          className="fixed z-50 bg-surface border border-538-border rounded px-3 py-2 text-xs shadow-xl pointer-events-none"
-          style={{ left: tipPos.x + 14, top: tipPos.y - 12 }}
-        >
-          <div className="font-bold text-538-text mb-0.5">{hoveredPlayer.name}</div>
-          <div className="flex items-center gap-2 text-[11px]">
-            <span className="text-538-muted">RV</span>
-            <span
-              className="font-bold tabular-nums"
-              style={{ color: hoveredPlayer.rawRv >= 0 ? TURQ : PINK }}
-            >
-              {hoveredPlayer.rawRv >= 0 ? '+' : ''}{hoveredPlayer.rawRv.toFixed(3)}
-            </span>
-            <span className="text-538-muted">· {hoveredPlayer.pa} PA</span>
+      <Section title="Who carried the lineup" sub="Season run value, ten best hitters">
+        {leaders.map(([name, v]) => (
+          <div key={name} className="grid items-center gap-2 border-b border-538-border py-1.5 text-sm" style={{ gridTemplateColumns: 'minmax(0,11rem) 1fr 3.5rem' }}>
+            <span className="truncate">{name}</span>
+            <span className="h-3.5" style={{ width: `${(Math.abs(v.rv) / top) * 100}%`, background: v.rv >= 0 ? HIGH : LOW }} />
+            <span className="font-mono text-right">{signed(v.rv)}</span>
           </div>
-          <div className="text-[10px] text-538-muted mt-0.5">
-            {fmtTick(hoveredPlayer.x)} · {hoveredPlayer.home ? 'vs' : '@'} {hoveredPlayer.opponent}
-          </div>
-        </div>
-      )}
-
-      {/* Leaderboard */}
-      <TopBattersTable games={teamLog.games} />
+        ))}
+      </Section>
     </div>
   )
 }

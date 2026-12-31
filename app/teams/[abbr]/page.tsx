@@ -1,5 +1,6 @@
 import { getStandings, getRatingsHistory, getPlayerWar, getTeamGameLogs } from '@/lib/data'
 import TeamPage from '@/components/TeamPage'
+import { getLiveOdds } from '@/lib/liveOdds'
 
 // Baseball Reference uses different abbreviations than the standings data
 const BREF_ABBR: Record<string, string> = {
@@ -12,11 +13,20 @@ const BREF_ABBR: Record<string, string> = {
   WSH: 'WSN',
 }
 
-export default function TeamsRoute({ params }: { params: { abbr: string } }) {
+export default async function TeamsRoute({ params }: { params: { abbr: string } }) {
   const abbr = params.abbr.toUpperCase()
   const standings = getStandings()
   const standing = standings.find(s => s.team_abbr === abbr)
   if (!standing) return <div className="p-8 text-538-muted">Team not found: {abbr}</div>
+
+  // same live postseason odds as the standings page
+  let live = null
+  try {
+    const last = getRatingsHistory()[abbr]?.at(-1)?.date ?? ''
+    live = await getLiveOdds(Number(last.slice(0, 4)), standings)
+  } catch {
+    // MLB API unavailable: keep the simulated odds
+  }
 
   const history = getRatingsHistory()
   const teamHistory = history[abbr] ?? []
@@ -30,7 +40,8 @@ export default function TeamsRoute({ params }: { params: { abbr: string } }) {
 
   return (
     <TeamPage
-      standing={standing}
+      standing={live?.standings.find(s => s.team_abbr === abbr) ?? standing}
+      status={live?.status[abbr]}
       teamHistory={teamHistory}
       allHistory={history}
       teamPlayerWar={teamPlayerWar}

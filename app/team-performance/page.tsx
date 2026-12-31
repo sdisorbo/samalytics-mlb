@@ -17,8 +17,7 @@ export default function TeamPerformancePage() {
       <div className="mb-6">
         <h1 className="text-2xl font-black text-538-text tracking-tight">Team Offensive Performance</h1>
         <p className="text-sm text-538-muted mt-1">
-          Rolling run value (RV) by game — how much each team's lineup contributed above/below expectation,
-          vs. actual runs scored. Hover a game bar to see individual batter breakdowns.
+          Runs each team scored against the runs its hitters earned at the plate. Tap a game bar to see each batter.
         </p>
       </div>
 

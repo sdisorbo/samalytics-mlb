@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, Fragment } from 'react'
+import { Section, Toggle } from './player/parts'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -27,21 +28,8 @@ interface CareerSeason {
 
 // ── Level badge ────────────────────────────────────────────────────────────────
 
-const LEVEL_STYLE: Record<string, string> = {
-  AAA: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-  AA:  'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  'A+':'bg-violet-500/20 text-violet-400 border-violet-500/30',
-  A:   'bg-orange-500/20 text-orange-400 border-orange-500/30',
-  MLB: 'bg-538-orange/20 text-538-orange border-538-orange/30',
-  R:   'bg-gray-500/20 text-538-muted border-gray-500/30',
-}
-
 function LevelBadge({ level }: { level: string }) {
-  return (
-    <span className={`inline-block text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border ${LEVEL_STYLE[level] ?? 'bg-gray-500/20 text-538-muted border-gray-500/30'}`}>
-      {level}
-    </span>
-  )
+  return <span className="caps">{level}</span>
 }
 
 // ── Format helpers ─────────────────────────────────────────────────────────────
@@ -172,7 +160,7 @@ export default function ProspectsTable({ teamAbbr }: { teamAbbr: string }) {
       const av = a[key as keyof Batter] as number | string
       const bv = b[key as keyof Batter] as number | string
       if (key === 'name' || key === 'level') return dir * String(av).localeCompare(String(bv))
-      return dir * ((bv as number) - (av as number))
+      return dir * ((av as number) - (bv as number)) // dir -1 = biggest first
     })
   }
 
@@ -182,7 +170,7 @@ export default function ProspectsTable({ teamAbbr }: { teamAbbr: string }) {
       const av = a[key as keyof Pitcher] as number | string
       const bv = b[key as keyof Pitcher] as number | string
       if (key === 'name' || key === 'level') return dir * String(av).localeCompare(String(bv))
-      return dir * ((bv as number) - (av as number))
+      return dir * ((av as number) - (bv as number)) // dir -1 = biggest first
     })
   }
 
@@ -209,30 +197,15 @@ export default function ProspectsTable({ teamAbbr }: { teamAbbr: string }) {
   }
 
   return (
-    <section>
-      <div className="flex items-center justify-between mb-3">
-        <div>
-          <h2 className="text-base font-bold text-538-text">Farm System</h2>
-          <p className="text-xs text-538-muted mt-0.5">AAA · AA · A+ · A affiliates · {new Date().getFullYear()} season stats via MLB Stats API</p>
-        </div>
-        <div className="flex rounded-lg overflow-hidden border border-538-border text-[11px] font-semibold">
-          <button
-            onClick={() => handleTabSwitch('batters')}
-            className={`px-3 py-1.5 transition-colors ${tab === 'batters' ? 'bg-538-orange text-white' : 'text-538-muted hover:text-538-text'}`}
-          >
-            Batters {!loading && `(${batters.length})`}
-          </button>
-          <button
-            onClick={() => handleTabSwitch('pitchers')}
-            className={`px-3 py-1.5 transition-colors border-l border-538-border ${tab === 'pitchers' ? 'bg-538-orange text-white' : 'text-538-muted hover:text-538-text'}`}
-          >
-            Pitchers {!loading && `(${pitchers.length})`}
-          </button>
-        </div>
-      </div>
-
+    <Section title="Farm system" sub={`AAA to A affiliates, ${new Date().getFullYear()} season. Tap a player for career stats.`}
+      right={
+        <Toggle value={tab} onChange={handleTabSwitch} options={[
+          ['batters', `Batters${loading ? '' : ` ${batters.length}`}`],
+          ['pitchers', `Pitchers${loading ? '' : ` ${pitchers.length}`}`],
+        ]} />
+      }>
       {loading && (
-        <div className="rounded-xl border border-538-border bg-538-card animate-pulse">
+        <div className="animate-pulse">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="h-10 border-b border-538-border/50 px-4 flex items-center gap-3">
               <div className="h-3 w-8 bg-538-border/40 rounded" />
@@ -245,10 +218,10 @@ export default function ProspectsTable({ teamAbbr }: { teamAbbr: string }) {
       {error && <p className="text-sm text-538-muted py-4">{error}</p>}
 
       {!loading && !error && tab === 'batters' && (
-        <div className="rounded-xl border border-538-border overflow-hidden">
+        <div className="">
           <div className="overflow-x-auto">
-            <table className="w-full text-xs tabular-nums">
-              <thead className="border-b border-538-border bg-538-card">
+            <table className="data-table">
+              <thead >
                 <tr>
                   <Th label="Level" sortKey="level" right={false} />
                   <Th label="Player" sortKey="name" right={false} />
@@ -313,10 +286,10 @@ export default function ProspectsTable({ teamAbbr }: { teamAbbr: string }) {
       )}
 
       {!loading && !error && tab === 'pitchers' && (
-        <div className="rounded-xl border border-538-border overflow-hidden">
+        <div className="">
           <div className="overflow-x-auto">
-            <table className="w-full text-xs tabular-nums">
-              <thead className="border-b border-538-border bg-538-card">
+            <table className="data-table">
+              <thead >
                 <tr>
                   <Th label="Level" sortKey="level" right={false} />
                   <Th label="Player" sortKey="name" right={false} />
@@ -377,6 +350,6 @@ export default function ProspectsTable({ teamAbbr }: { teamAbbr: string }) {
           </div>
         </div>
       )}
-    </section>
+    </Section>
   )
 }

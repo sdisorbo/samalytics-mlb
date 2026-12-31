@@ -443,3 +443,8 @@ main h1.text-lg, main h1.text-xl, main h1.text-2xl, main h1.text-3xl {
 [data-theme="dark"] [style*="border-color: rgb(198, 40, 40)"],
 [data-theme="dark"] [style*="border: 2px solid rgb(198, 40, 40)"] { border-color: #8B68B0 !important; }
 [data-theme="dark"] .border-2[style*="rgb(198, 40, 40)"] { border-color: #8B68B0 !important; }
+
+/* MLB ships a second set of logos for dark backgrounds */
+.logo-dark { display: none; }
+[data-theme="dark"] .logo-dark { display: block; }
+[data-theme="dark"] .logo-light { display: none; }
