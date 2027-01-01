@@ -113,7 +113,7 @@ export default function TeamPage({ standing, teamHistory, allHistory, teamPlayer
       </Section>
 
       <Section title="Elo rating" sub="How strong the team has been, game by game">
-        <EloTrend history={teamHistory} all={allHistory} />
+        <EloTrend history={teamHistory} all={allHistory} abbr={abbr} />
       </Section>
 
       {teamLogs.length > 0 && <TeamPerformance logs={teamLogs} />}
