@@ -2,7 +2,8 @@
 
 // Player-page building blocks, laid out like the Samalytics Contracts player pages.
 import { useEffect, useState, type ReactNode } from 'react'
-import { mlbHeadshot, usePhotos } from '@/lib/headshots'
+import { usePhotos } from '@/lib/headshots'
+import { initials } from '@/components/Headshot'
 import { teamLogoUrl } from '@/lib/teamColors'
 
 /** Green is good, purple is bad; `t` runs -1..1. */
@@ -83,8 +84,12 @@ export function PlayerHeader({ id, name, team, meta, children }: {
           {children && <div className="mt-3">{children}</div>}
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo?.url ?? mlbHeadshot(id)} alt={name} width={110} height={130}
-          className="shrink-0 object-cover" style={{ width: 110, height: 130, objectPosition: '50% 20%', background: 'var(--color-hover)' }} />
+        {photo ? (
+          <img src={photo.url} alt={name} width={110} height={130}
+            className="shrink-0 object-cover" style={{ width: 110, height: 130, objectPosition: '50% 20%', background: 'var(--color-hover)' }} />
+        ) : (
+          <div aria-hidden className="shrink-0 flex items-center justify-center font-mono text-3xl text-538-muted" style={{ width: 110, height: 130, background: 'var(--color-hover)' }}>{initials(name)}</div>
+        )}
       </div>
       {photo && (
         <p className="text-[10px] text-538-muted text-right py-1">

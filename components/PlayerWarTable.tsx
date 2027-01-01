@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import type { PlayerWar, LegendWar } from '../lib/types'
 import dynamic from 'next/dynamic'
-import { mlbHeadshot } from '@/lib/headshots'
+import Headshot from './Headshot'
 
 const WarComparisonModal = dynamic(() => import('./WarComparisonModal'), { ssr: false })
 
@@ -30,26 +30,6 @@ function TeamLogo({ team, size = 20 }: { team: string; size?: number }) {
       height={size}
       className="object-contain flex-shrink-0"
       unoptimized
-    />
-  )
-}
-
-function Headshot({ id, name, size = 28 }: { id: number | null; name: string; size?: number }) {
-  const [failed, setFailed] = useState(false)
-  if (id == null || failed) {
-    return <span className="rounded-full bg-538-border flex-shrink-0" style={{ width: size, height: size }} aria-hidden />
-  }
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={mlbHeadshot(id)}
-      alt={name}
-      width={size}
-      height={size}
-      loading="lazy"
-      onError={() => setFailed(true)}
-      className="rounded-full object-cover flex-shrink-0 bg-538-border"
-      style={{ width: size, height: size }}
     />
   )
 }
@@ -324,7 +304,7 @@ export default function PlayerWarTable({ players, legendWar }: Props) {
                 <td className="py-2.5 px-3 text-538-muted text-xs font-bold sticky left-0 z-10 bg-surface">{idx + 1}</td>
                 <td className="py-2.5 px-3 sticky left-10 z-10 bg-surface">
                   <div className="flex items-center gap-2">
-                    <Headshot id={player.player_id} name={player.name} size={28} />
+                    <Headshot id={player.player_id} name={player.name} size={34} />
                     <span className="font-semibold text-538-text text-sm">{player.name}</span>
                   </div>
                 </td>
@@ -380,7 +360,7 @@ export default function PlayerWarTable({ players, legendWar }: Props) {
       </div>
 
       <p className="text-xs text-538-muted mt-3">
-        Click any batter to compare against historical legends. Data: Baseball Reference bWAR · 50+ PA / 20+ IP minimum.
+        Click any batter to compare against historical legends. Data: Baseball Reference bWAR · 50+ PA / 20+ IP minimum. Photos: Wikimedia Commons, <a className="underline" href="/photo-credits">credits</a>.
       </p>
 
       {selected && (

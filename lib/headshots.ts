@@ -1,5 +1,5 @@
 // Player photos: a freely licensed Wikimedia Commons photo (scripts/photos.py) when
-// there is one, otherwise MLB's image.
+// there is one. Without one, the site shows initials, as the contracts pages do.
 import { useEffect, useState } from 'react'
 
 export type Photo = { name: string; url: string; artist: string; license: string; page: string }
@@ -17,9 +17,6 @@ function loadPhotos(): Promise<Photos> {
     .catch(() => { request = null; return {} })
   return request
 }
-
-export const mlbHeadshot = (id: Id) =>
-  `https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${id}/headshot/67/current`
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise(resolve => {
@@ -45,7 +42,7 @@ export async function loadHeadshot(id: Id): Promise<HTMLImageElement | null> {
     return topSquare(img)
   }
   onWikimedia.delete(String(id))
-  return loadImage(mlbHeadshot(id))
+  return null
 }
 
 /** Adds a credit strip under a card that used a Wikimedia photo. */

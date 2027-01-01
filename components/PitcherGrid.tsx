@@ -4,8 +4,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import type { Pitcher, PitcherArsenal } from '@/lib/types'
-import { teamLogoUrl } from '@/lib/teamColors'
-import { usePhotos } from '@/lib/headshots'
+import Headshot from '@/components/Headshot'
 
 type Raw = PitcherArsenal['pitches'][number]
 // pitches with everything the map needs
@@ -55,7 +54,6 @@ export default function PitcherGrid({ pitchers, arsenals, league }: {
   const [team, setTeam] = useState('')
   const [sort, setSort] = useState<'innings_pitched' | 'fip' | 'k_per_9' | 'era'>('innings_pitched')
   const [page, setPage] = useState(0)
-  const photos = usePhotos()
 
   const byId = new Map(arsenals.map(a => [a.player_id, a.pitches]))
   const low = sort === 'fip' || sort === 'era'
@@ -97,11 +95,10 @@ export default function PitcherGrid({ pitchers, arsenals, league }: {
           // the out pitch: biggest whiff edge among pitches thrown at least a tenth of the time
           const edge = (q: Pitch) => q.whiff_pct - (league[q.pitch_type] ?? q.whiff_pct)
           const best = pitches.filter(q => q.usage_pct >= 10).sort((a, b) => edge(b) - edge(a))[0]
-          const photo = photos[String(p.player_id)]
           return (
             <Link key={p.player_id} href={`/pitchers/${p.player_id}`} className="group block pt-3" style={{ borderTop: '2px solid var(--color-text)' }}>
               <div className="flex items-center gap-2">
-                <img src={photo?.url ?? teamLogoUrl(p.team)} alt="" loading="lazy" className={photo ? 'w-10 h-10 rounded-full object-cover object-top' : 'w-10 h-10 object-contain'} />
+                <Headshot id={p.player_id} name={p.name} size={40} />
                 <div className="min-w-0">
                   <div className="font-bold leading-tight truncate group-hover:underline">{p.name}</div>
                   <div className="text-xs text-538-muted">{p.team} · {p.innings_pitched} IP</div>

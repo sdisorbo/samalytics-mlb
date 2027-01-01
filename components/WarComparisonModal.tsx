@@ -1,5 +1,6 @@
 'use client'
 
+import Headshot from './Headshot'
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import {
@@ -509,7 +510,9 @@ export default function WarComparisonModal({ player, legendWar, onClose }: Props
 
         {/* Header */}
         <div className="flex items-start justify-between px-4 sm:px-6 pt-5 pb-4 border-b border-538-border sticky top-0 bg-surface z-10">
-          <div>
+          <div className="flex items-center gap-3 min-w-0">
+            <Headshot id={player.player_id} name={player.name} size={52} />
+            <div className="min-w-0">
             <h2 className="text-lg sm:text-xl font-black text-538-text tracking-tight">{player.name}</h2>
             <p className="text-xs text-538-muted mt-0.5 flex flex-wrap gap-x-2">
               <span>
@@ -522,6 +525,7 @@ export default function WarComparisonModal({ player, legendWar, onClose }: Props
                 {player.def_war != null && <>{' / '}<span className="text-538-muted">{player.def_war.toFixed(1)} dWAR</span></>}
               </span>
             </p>
+            </div>
           </div>
           <div className="flex items-center gap-1">
             {player.player_id != null && (

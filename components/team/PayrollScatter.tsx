@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { mlbHeadshot, usePhotos } from '@/lib/headshots'
+import { usePhotos } from '@/lib/headshots'
+import { initials } from '@/components/Headshot'
 import { useNarrow } from '@/components/player/parts'
 
 export interface PayPoint { key: string; war: number; salary: number; name: string; player_id: number | null; pitcher: boolean }
@@ -62,9 +63,11 @@ export default function PayrollScatter({ points, perWar }: { points: PayPoint[];
             <g key={p.key} className="cursor-pointer" onPointerEnter={() => setPicked(p.key)} onClick={() => setPicked(p.key)}>
               <clipPath id={`pay-${p.key}`}><circle cx={cx} cy={cy} r={R} /></clipPath>
               <circle cx={cx} cy={cy} r={R} fill="var(--color-hover)" />
-              {p.player_id && (
-                <image href={photos[p.player_id]?.url ?? mlbHeadshot(p.player_id)} x={cx - R} y={cy - R} width={R * 2} height={R * 2}
+              {p.player_id && photos[p.player_id] ? (
+                <image href={photos[p.player_id].url} x={cx - R} y={cy - R} width={R * 2} height={R * 2}
                   preserveAspectRatio="xMidYMin slice" clipPath={`url(#pay-${p.key})`} />
+              ) : (
+                <text x={cx} y={cy + 3.5} textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--color-muted)">{initials(p.name)}</text>
               )}
               <circle cx={cx} cy={cy} r={R} fill="none" stroke={color} strokeWidth={p.key === picked ? 4 : 2.5} />
               <title>{p.name}</title>
