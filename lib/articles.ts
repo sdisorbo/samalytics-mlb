@@ -1,6 +1,7 @@
 // Articles are JSON files in content/articles, added by the morning run (see docs/articles.md).
 import fs from 'fs'
 import path from 'path'
+import actionPhotos from '@/public/action-photos.json'
 
 export type Chart =
   | { kind: 'bars'; title: string; subtitle?: string; note?: string; prefix?: string; suffix?: string; decimals?: number; items: { label: string; value: number; detail?: string; highlight?: boolean }[] }
@@ -16,12 +17,12 @@ export interface Article {
   category: 'Moves' | 'Procurement' | 'Data'
   title: string
   dek: string
-  cover: { playerId: number; alt: string }
+  cover: { playerId: number; alt: string; position?: string }
   blocks: Block[]
   sources: { label: string; url: string }[]
 }
 
-export type Cover = { url: string; artist: string; license: string; page: string } | null
+export type Cover = { url: string; artist: string; license: string; page: string; position?: string } | null
 
 const DIR = path.join(process.cwd(), 'content', 'articles')
 
@@ -37,6 +38,9 @@ export function getArticles(): Article[] {
 }
 
 export function getCover(article: Article): Cover {
+  // An in-game shot in action-photos.json wins over the player's headshot.
+  const action = (actionPhotos as Record<string, Cover>)[String(article.cover.playerId)]
+  if (action) return action
   try {
     const photos = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'photos.json'), 'utf-8'))
     return photos[String(article.cover.playerId)] ?? null

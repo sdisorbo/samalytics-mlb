@@ -27,7 +27,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
       {cover && (
         <figure className="mt-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cover.url} alt={a.cover.alt} className="w-full object-cover" style={{ aspectRatio: '16 / 10', objectPosition: '50% 20%' }} />
+          <img src={cover.url} alt={a.cover.alt} className="w-full object-cover" style={{ aspectRatio: '16 / 10', objectPosition: a.cover.position ?? cover.position ?? '50% 20%' }} />
           <figcaption className="text-[10px] text-538-muted text-right mt-1">
             Photo: {cover.artist}, {cover.license}, cropped. <a className="underline" href={cover.page} target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
           </figcaption>

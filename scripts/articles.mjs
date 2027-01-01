@@ -16,7 +16,8 @@ if (process.argv[2] === 'due') {
 const BANNED = ['delve', 'testament', 'landscape', 'tapestry', 'game-changer', 'game changer', 'underscore', 'showcase', 'pivotal', 'crucial',
   'leverage', 'robust', 'seamless', 'elevate', 'unleash', 'in the world of', "it's worth noting", 'it is worth noting', "it's important to",
   'in conclusion', 'moreover', 'furthermore', 'not just', 'whether you', "let's dive", 'deep dive', 'navigate', 'realm', 'boasts', 'stands out as']
-const photos = JSON.parse(fs.readFileSync('public/photos.json', 'utf-8'))
+const readPhotos = f => JSON.parse(fs.readFileSync(`public/${f}`, 'utf-8'))
+const photos = { ...readPhotos('photos.json'), ...readPhotos('action-photos.json') }
 const problems = []
 const num = v => typeof v === 'number' && Number.isFinite(v)
 const str = v => typeof v === 'string' && v.trim() !== ''

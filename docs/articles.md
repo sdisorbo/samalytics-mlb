@@ -56,5 +56,14 @@ All also take `title`, `subtitle?` and `note?`.
 
 ## Cover
 
-`cover.playerId` is an MLB player id that has a photo in `public/photos.json` (search it by name).
-Pick the player the article is mostly about.
+Covers should be in-game action shots, not headshots, interviews, warm-ups or old high school photos.
+
+`cover.playerId` is the MLB id of the player the photo shows. `public/action-photos.json` holds
+in-game shots by player id and wins over `public/photos.json`, so prefer a player listed there
+when they fit the story.
+
+To add a player: look on Wikimedia Commons (their category page is the quickest place) for a freely
+licensed game photo, open it to check it is the right player, then add `url` (960px thumbnail),
+`artist`, `license` and `page` under their id. If you find none, or cannot view it, use a listed
+player who is part of the story before falling back to a headshot.
+If a face gets cropped, add `"position": "50% 0%"` to `cover`.
