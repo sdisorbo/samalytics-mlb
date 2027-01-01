@@ -1,3 +1,4 @@
+import { currentSeason } from '@/lib/season'
 import { NextRequest, NextResponse } from 'next/server'
 import { teamAbbrById } from '@/lib/teamColors'
 
@@ -15,7 +16,7 @@ function parseIP(ipStr: string | undefined): number {
 export async function GET(req: NextRequest) {
   const url = new URL(req.url)
   const pitcherId = url.searchParams.get('pitcherId')
-  const season = url.searchParams.get('season') ?? new Date().getFullYear()
+  const season = url.searchParams.get('season') ?? currentSeason()
 
   if (!pitcherId) return NextResponse.json({ error: 'Missing pitcherId' }, { status: 400 })
 

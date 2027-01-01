@@ -1,5 +1,6 @@
 'use client'
 
+import { currentSeason } from '@/lib/season'
 import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import DateBar, { nearestGameDay } from './games/DateBar'
@@ -927,7 +928,7 @@ function LiveGamePanel({ gamePk, awayAbbr, homeAbbr }: { gamePk: number; awayAbb
   const [exporting, setExporting] = useState(false)
   const lastBatterRef  = useRef<number | null>(null)
   const lastPitcherRef = useRef<number | null>(null)
-  const season = new Date().getFullYear()
+  const season = currentSeason()
 
   const fetchLive = useCallback(async () => {
     try {

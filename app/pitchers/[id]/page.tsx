@@ -1,5 +1,6 @@
 'use client'
 
+import { currentSeason as seasonNow } from '@/lib/season'
 import PitcherGames from '@/components/PitcherGames'
 import ZoneChart, { type ZoneCell, type StatKey } from '@/components/charts/ZoneChart'
 import { exportSvgCard } from '@/lib/exportSvgCard'
@@ -261,7 +262,7 @@ function PitcherCareerTable({ seasons, currentYear }: { seasons: CareerSeason[];
 
 export default function PitcherPage({ params }: { params: { id: string } }) {
   const pitcherId = params.id
-  const currentSeason = new Date().getFullYear()
+  const currentSeason = seasonNow()
   const [season, setSeason] = useState(currentSeason)
   const [data, setData] = useState<SeasonZoneData | null>(null)
   const [warData, setWarData] = useState<WarEntry | null>(null)

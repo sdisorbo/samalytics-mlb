@@ -1,3 +1,4 @@
+import { currentSeason } from '@/lib/season'
 import { NextRequest, NextResponse } from 'next/server'
 import { getPitcherArsenal, getPitchers, getPlayers } from '../../../lib/data'
 
@@ -9,7 +10,7 @@ export function GET(req: NextRequest) {
   const id = Number(q.get('playerId'))
   // past seasons live in data/<year>; the current one is data/output
   const season = q.get('season')
-  const year = season && Number(season) < new Date().getFullYear() ? season : undefined
+  const year = season && Number(season) < currentSeason() ? season : undefined
 
   if (q.get('type') !== 'pitcher') {
     return NextResponse.json({ player: getPlayers(year).find(p => p.player_id === id) ?? null })

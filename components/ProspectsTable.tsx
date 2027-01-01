@@ -1,5 +1,6 @@
 'use client'
 
+import { currentSeason } from '@/lib/season'
 import { useState, useEffect, Fragment } from 'react'
 import { Section, Toggle } from './player/parts'
 
@@ -197,7 +198,7 @@ export default function ProspectsTable({ teamAbbr }: { teamAbbr: string }) {
   }
 
   return (
-    <Section title="Farm system" sub={`AAA to A affiliates, ${new Date().getFullYear()} season. Tap a player for career stats.`}
+    <Section title="Farm system" sub={`AAA to A affiliates, ${currentSeason()} season. Tap a player for career stats.`}
       right={
         <Toggle value={tab} onChange={handleTabSwitch} options={[
           ['batters', `Batters${loading ? '' : ` ${batters.length}`}`],

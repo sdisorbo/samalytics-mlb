@@ -1,3 +1,4 @@
+import { currentSeason } from '@/lib/season'
 import { NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -25,7 +26,7 @@ function parseFloat0(v: unknown): number { return v ? parseFloat(String(v)) || 0
 export async function GET(req: NextRequest) {
   const url = new URL(req.url)
   const abbr = (url.searchParams.get('teamAbbr') ?? '').toUpperCase()
-  const season = url.searchParams.get('season') ?? String(new Date().getFullYear())
+  const season = url.searchParams.get('season') ?? String(currentSeason())
 
   const mlbId = ABBR_TO_MLB_ID[abbr]
   if (!mlbId) return NextResponse.json({ error: 'Unknown team' }, { status: 400 })

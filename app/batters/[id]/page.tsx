@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
+import { currentSeason as seasonNow } from '@/lib/season'
 import { loadHeadshot, withPhotoCredit } from '@/lib/headshots'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import ZoneChart, { type ZoneCell, type StatKey } from '@/components/charts/ZoneChart'
@@ -543,7 +544,7 @@ export default function BatterPage({ params }: { params: { id: string } }) {
   const [scenarioData, setScenarioData] = useState<BatterScenarioData | null>(null)
   const [scenarioLoading, setScenarioLoading] = useState(false)
 
-  const currentSeason = new Date().getFullYear()
+  const currentSeason = seasonNow()
   const [ranked, setRanked] = useState<Player | null>(null)
   useEffect(() => {
     setRanked(null)

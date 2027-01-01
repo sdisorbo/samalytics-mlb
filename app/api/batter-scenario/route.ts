@@ -1,3 +1,4 @@
+import { currentSeason } from '@/lib/season'
 import { NextRequest, NextResponse } from 'next/server'
 import { PITCH_COLORS } from '../../../lib/pitchColors'
 
@@ -58,7 +59,7 @@ function add(
 
 export async function GET(req: NextRequest) {
   const batterId = req.nextUrl.searchParams.get('batterId')
-  const season   = req.nextUrl.searchParams.get('season') ?? String(new Date().getFullYear())
+  const season   = req.nextUrl.searchParams.get('season') ?? String(currentSeason())
   if (!batterId) return NextResponse.json({ error: 'Missing batterId' }, { status: 400 })
 
   const logRes = await fetch(

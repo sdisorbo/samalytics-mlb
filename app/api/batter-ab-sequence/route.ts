@@ -1,3 +1,4 @@
+import { currentSeason } from '@/lib/season'
 import { NextRequest, NextResponse } from 'next/server'
 import { PITCH_COLORS } from '../../../lib/pitchColors'
 
@@ -38,7 +39,7 @@ function addPitch(map: AggMap, key: string, pt: string, isSwing: boolean, isCont
 // GET /api/batter-ab-sequence?batterId=592450&season=2025
 export async function GET(req: NextRequest) {
   const batterId = req.nextUrl.searchParams.get('batterId')
-  const season = req.nextUrl.searchParams.get('season') ?? String(new Date().getFullYear())
+  const season = req.nextUrl.searchParams.get('season') ?? String(currentSeason())
   if (!batterId) return NextResponse.json({ error: 'Missing batterId' }, { status: 400 })
 
   const logRes = await fetch(

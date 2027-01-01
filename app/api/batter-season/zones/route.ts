@@ -1,3 +1,4 @@
+import { currentSeason } from '@/lib/season'
 import { NextResponse } from 'next/server'
 import { PITCH_NAMES } from '@/lib/pitcherGame'
 
@@ -312,7 +313,7 @@ function applyZonePct(grid: ZoneCell[][]): ZoneCell[][] {
 export async function GET(req: Request): Promise<NextResponse> {
   const { searchParams } = new URL(req.url)
   const batterIdStr = searchParams.get('batterId') ?? ''
-  const seasonStr   = searchParams.get('season') ?? String(new Date().getFullYear())
+  const seasonStr   = searchParams.get('season') ?? String(currentSeason())
 
   const batterId = parseInt(batterIdStr, 10)
   const season   = parseInt(seasonStr, 10)

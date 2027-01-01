@@ -1,5 +1,6 @@
 'use client'
 
+import { currentSeason as seasonNow } from '@/lib/season'
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import type { Player } from '@/lib/types'
@@ -376,7 +377,7 @@ function ZoneSkeleton() {
 
 // ── PlayerCard ─────────────────────────────────────────────────────────────────
 
-const currentSeason = new Date().getFullYear()
+const currentSeason = seasonNow()
 
 function PlayerCard({ player }: { player: Player }) {
   const color = teamColor(player.team)
