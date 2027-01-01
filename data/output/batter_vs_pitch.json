@@ -271,18 +271,6 @@
         "run_value_per_100": -1.5
       },
       {
-        "pitch_type": "CU",
-        "pitch_name": "Curveball",
-        "pa": 10,
-        "woba": 0.2,
-        "xwoba": 0.25,
-        "ba": 0.1,
-        "slg": 0.4,
-        "whiff_pct": 46.2,
-        "hard_hit_pct": 40.0,
-        "run_value_per_100": -1.5
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 10,
@@ -293,6 +281,18 @@
         "whiff_pct": 17.4,
         "hard_hit_pct": 33.3,
         "run_value_per_100": -1.8
+      },
+      {
+        "pitch_type": "CU",
+        "pitch_name": "Curveball",
+        "pa": 10,
+        "woba": 0.2,
+        "xwoba": 0.25,
+        "ba": 0.1,
+        "slg": 0.4,
+        "whiff_pct": 46.2,
+        "hard_hit_pct": 40.0,
+        "run_value_per_100": -1.5
       }
     ]
   },
@@ -397,7 +397,7 @@
         "pitch_name": "Changeup",
         "pa": 14,
         "woba": 0.257,
-        "xwoba": 0.154,
+        "xwoba": 0.153,
         "ba": 0.214,
         "slg": 0.214,
         "whiff_pct": 28.6,
@@ -1413,18 +1413,6 @@
         "run_value_per_100": 1.2
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 57,
-        "woba": 0.447,
-        "xwoba": 0.318,
-        "ba": 0.286,
-        "slg": 0.633,
-        "whiff_pct": 24.4,
-        "hard_hit_pct": 29.7,
-        "run_value_per_100": 2.4
-      },
-      {
         "pitch_type": "CH",
         "pitch_name": "Changeup",
         "pa": 57,
@@ -1435,6 +1423,18 @@
         "whiff_pct": 21.9,
         "hard_hit_pct": 31.7,
         "run_value_per_100": 2.7
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 57,
+        "woba": 0.447,
+        "xwoba": 0.318,
+        "ba": 0.286,
+        "slg": 0.633,
+        "whiff_pct": 24.4,
+        "hard_hit_pct": 29.7,
+        "run_value_per_100": 2.4
       },
       {
         "pitch_type": "FC",
@@ -2823,18 +2823,6 @@
         "run_value_per_100": 1.4
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 16,
-        "woba": 0.338,
-        "xwoba": 0.255,
-        "ba": 0.267,
-        "slg": 0.6,
-        "whiff_pct": 13.5,
-        "hard_hit_pct": 31.3,
-        "run_value_per_100": 0.3
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 16,
@@ -2845,6 +2833,18 @@
         "whiff_pct": 31.0,
         "hard_hit_pct": 33.3,
         "run_value_per_100": 0.6
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 16,
+        "woba": 0.338,
+        "xwoba": 0.255,
+        "ba": 0.267,
+        "slg": 0.6,
+        "whiff_pct": 13.5,
+        "hard_hit_pct": 31.3,
+        "run_value_per_100": 0.3
       },
       {
         "pitch_type": "SL",
@@ -2926,18 +2926,6 @@
         "run_value_per_100": -2.8
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 19,
-        "woba": 0.289,
-        "xwoba": 0.276,
-        "ba": 0.2,
-        "slg": 0.333,
-        "whiff_pct": 22.9,
-        "hard_hit_pct": 38.5,
-        "run_value_per_100": -0.2
-      },
-      {
         "pitch_type": "CH",
         "pitch_name": "Changeup",
         "pa": 19,
@@ -2948,6 +2936,18 @@
         "whiff_pct": 32.5,
         "hard_hit_pct": 20.0,
         "run_value_per_100": 0.3
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 19,
+        "woba": 0.289,
+        "xwoba": 0.276,
+        "ba": 0.2,
+        "slg": 0.333,
+        "whiff_pct": 22.9,
+        "hard_hit_pct": 38.5,
+        "run_value_per_100": -0.2
       },
       {
         "pitch_type": "FC",
@@ -2981,18 +2981,6 @@
         "run_value_per_100": -1.6
       },
       {
-        "pitch_type": "FF",
-        "pitch_name": "4-Seam Fastball",
-        "pa": 17,
-        "woba": 0.497,
-        "xwoba": 0.361,
-        "ba": 0.438,
-        "slg": 0.688,
-        "whiff_pct": 15.0,
-        "hard_hit_pct": 53.8,
-        "run_value_per_100": 4.0
-      },
-      {
         "pitch_type": "SI",
         "pitch_name": "Sinker",
         "pa": 17,
@@ -3003,6 +2991,18 @@
         "whiff_pct": 24.1,
         "hard_hit_pct": 33.3,
         "run_value_per_100": -1.3
+      },
+      {
+        "pitch_type": "FF",
+        "pitch_name": "4-Seam Fastball",
+        "pa": 17,
+        "woba": 0.497,
+        "xwoba": 0.361,
+        "ba": 0.438,
+        "slg": 0.688,
+        "whiff_pct": 15.0,
+        "hard_hit_pct": 53.8,
+        "run_value_per_100": 4.0
       },
       {
         "pitch_type": "CH",
@@ -3017,18 +3017,6 @@
         "run_value_per_100": 0.2
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 10,
-        "woba": 0.29,
-        "xwoba": 0.178,
-        "ba": 0.2,
-        "slg": 0.5,
-        "whiff_pct": 46.2,
-        "hard_hit_pct": 50.0,
-        "run_value_per_100": -1.6
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 10,
@@ -3039,6 +3027,18 @@
         "whiff_pct": 36.8,
         "hard_hit_pct": 50.0,
         "run_value_per_100": -0.3
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 10,
+        "woba": 0.29,
+        "xwoba": 0.178,
+        "ba": 0.2,
+        "slg": 0.5,
+        "whiff_pct": 46.2,
+        "hard_hit_pct": 50.0,
+        "run_value_per_100": -1.6
       }
     ]
   },
@@ -3254,18 +3254,6 @@
         "run_value_per_100": -0.9
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 71,
-        "woba": 0.28,
-        "xwoba": 0.293,
-        "ba": 0.231,
-        "slg": 0.323,
-        "whiff_pct": 36.9,
-        "hard_hit_pct": 44.4,
-        "run_value_per_100": -0.4
-      },
-      {
         "pitch_type": "SL",
         "pitch_name": "Slider",
         "pa": 71,
@@ -3276,6 +3264,18 @@
         "whiff_pct": 36.8,
         "hard_hit_pct": 29.8,
         "run_value_per_100": -1.3
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 71,
+        "woba": 0.28,
+        "xwoba": 0.293,
+        "ba": 0.231,
+        "slg": 0.323,
+        "whiff_pct": 36.9,
+        "hard_hit_pct": 44.4,
+        "run_value_per_100": -0.4
       },
       {
         "pitch_type": "CH",
@@ -3491,18 +3491,6 @@
         "run_value_per_100": -4.8
       },
       {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 13,
-        "woba": 0.075,
-        "xwoba": 0.051,
-        "ba": 0.0,
-        "slg": 0.0,
-        "whiff_pct": 34.6,
-        "hard_hit_pct": 20.0,
-        "run_value_per_100": -5.5
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 13,
@@ -3513,6 +3501,18 @@
         "whiff_pct": 37.5,
         "hard_hit_pct": 0.0,
         "run_value_per_100": -5.6
+      },
+      {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 13,
+        "woba": 0.075,
+        "xwoba": 0.051,
+        "ba": 0.0,
+        "slg": 0.0,
+        "whiff_pct": 34.6,
+        "hard_hit_pct": 20.0,
+        "run_value_per_100": -5.5
       }
     ]
   },
@@ -3874,18 +3874,6 @@
         "run_value_per_100": 1.4
       },
       {
-        "pitch_type": "CU",
-        "pitch_name": "Curveball",
-        "pa": 10,
-        "woba": 0.375,
-        "xwoba": 0.356,
-        "ba": 0.333,
-        "slg": 0.444,
-        "whiff_pct": 18.2,
-        "hard_hit_pct": 0.0,
-        "run_value_per_100": 2.8
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 10,
@@ -3896,6 +3884,18 @@
         "whiff_pct": 42.1,
         "hard_hit_pct": 0.0,
         "run_value_per_100": -0.1
+      },
+      {
+        "pitch_type": "CU",
+        "pitch_name": "Curveball",
+        "pa": 10,
+        "woba": 0.375,
+        "xwoba": 0.356,
+        "ba": 0.333,
+        "slg": 0.444,
+        "whiff_pct": 18.2,
+        "hard_hit_pct": 0.0,
+        "run_value_per_100": 2.8
       }
     ]
   },
@@ -4281,18 +4281,6 @@
         "run_value_per_100": -0.6
       },
       {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 11,
-        "woba": 0.509,
-        "xwoba": 0.334,
-        "ba": 0.3,
-        "slg": 0.9,
-        "whiff_pct": 23.1,
-        "hard_hit_pct": 25.0,
-        "run_value_per_100": 5.4
-      },
-      {
         "pitch_type": "FC",
         "pitch_name": "Cutter",
         "pa": 11,
@@ -4303,6 +4291,18 @@
         "whiff_pct": 9.5,
         "hard_hit_pct": 33.3,
         "run_value_per_100": -0.4
+      },
+      {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 11,
+        "woba": 0.509,
+        "xwoba": 0.334,
+        "ba": 0.3,
+        "slg": 0.9,
+        "whiff_pct": 23.1,
+        "hard_hit_pct": 25.0,
+        "run_value_per_100": 5.4
       }
     ]
   },
@@ -5538,18 +5538,6 @@
         "run_value_per_100": 5.6
       },
       {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 17,
-        "woba": 0.318,
-        "xwoba": 0.233,
-        "ba": 0.353,
-        "slg": 0.353,
-        "whiff_pct": 19.2,
-        "hard_hit_pct": 15.4,
-        "run_value_per_100": 0.6
-      },
-      {
         "pitch_type": "FC",
         "pitch_name": "Cutter",
         "pa": 17,
@@ -5560,6 +5548,18 @@
         "whiff_pct": 10.3,
         "hard_hit_pct": 30.8,
         "run_value_per_100": 2.7
+      },
+      {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 17,
+        "woba": 0.318,
+        "xwoba": 0.233,
+        "ba": 0.353,
+        "slg": 0.353,
+        "whiff_pct": 19.2,
+        "hard_hit_pct": 15.4,
+        "run_value_per_100": 0.6
       }
     ]
   },
@@ -5794,18 +5794,6 @@
         "run_value_per_100": -2.5
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 19,
-        "woba": 0.05,
-        "xwoba": 0.237,
-        "ba": 0.053,
-        "slg": 0.053,
-        "whiff_pct": 13.5,
-        "hard_hit_pct": 44.4,
-        "run_value_per_100": -8.7
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 19,
@@ -5816,6 +5804,18 @@
         "whiff_pct": 25.7,
         "hard_hit_pct": 14.3,
         "run_value_per_100": -6.7
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 19,
+        "woba": 0.05,
+        "xwoba": 0.237,
+        "ba": 0.053,
+        "slg": 0.053,
+        "whiff_pct": 13.5,
+        "hard_hit_pct": 44.4,
+        "run_value_per_100": -8.7
       },
       {
         "pitch_type": "ST",
@@ -6772,7 +6772,7 @@
         "pitch_name": "Changeup",
         "pa": 10,
         "woba": 0.27,
-        "xwoba": 0.181,
+        "xwoba": 0.182,
         "ba": 0.3,
         "slg": 0.3,
         "whiff_pct": 40.0,
@@ -7613,18 +7613,6 @@
     "team": "CIN",
     "vs_pitches": [
       {
-        "pitch_type": "SI",
-        "pitch_name": "Sinker",
-        "pa": 11,
-        "woba": 0.145,
-        "xwoba": 0.214,
-        "ba": 0.1,
-        "slg": 0.1,
-        "whiff_pct": 36.8,
-        "hard_hit_pct": 0.0,
-        "run_value_per_100": -8.1
-      },
-      {
         "pitch_type": "FF",
         "pitch_name": "4-Seam Fastball",
         "pa": 11,
@@ -7635,6 +7623,18 @@
         "whiff_pct": 26.1,
         "hard_hit_pct": 33.3,
         "run_value_per_100": 0.5
+      },
+      {
+        "pitch_type": "SI",
+        "pitch_name": "Sinker",
+        "pa": 11,
+        "woba": 0.145,
+        "xwoba": 0.214,
+        "ba": 0.1,
+        "slg": 0.1,
+        "whiff_pct": 36.8,
+        "hard_hit_pct": 0.0,
+        "run_value_per_100": -8.1
       }
     ]
   },
@@ -8628,18 +8628,6 @@
         "run_value_per_100": -1.4
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 41,
-        "woba": 0.321,
-        "xwoba": 0.316,
-        "ba": 0.229,
-        "slg": 0.343,
-        "whiff_pct": 15.8,
-        "hard_hit_pct": 34.5,
-        "run_value_per_100": 1.2
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 41,
@@ -8650,6 +8638,18 @@
         "whiff_pct": 16.7,
         "hard_hit_pct": 51.6,
         "run_value_per_100": 1.1
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 41,
+        "woba": 0.321,
+        "xwoba": 0.316,
+        "ba": 0.229,
+        "slg": 0.343,
+        "whiff_pct": 15.8,
+        "hard_hit_pct": 34.5,
+        "run_value_per_100": 1.2
       },
       {
         "pitch_type": "FC",
@@ -9415,7 +9415,7 @@
         "pitch_name": "Slider",
         "pa": 12,
         "woba": 0.225,
-        "xwoba": 0.204,
+        "xwoba": 0.203,
         "ba": 0.25,
         "slg": 0.25,
         "whiff_pct": 40.7,
@@ -9758,18 +9758,6 @@
         "run_value_per_100": -6.4
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 11,
-        "woba": 0.227,
-        "xwoba": 0.19,
-        "ba": 0.2,
-        "slg": 0.2,
-        "whiff_pct": 37.5,
-        "hard_hit_pct": 25.0,
-        "run_value_per_100": -3.4
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 11,
@@ -9780,6 +9768,18 @@
         "whiff_pct": 43.5,
         "hard_hit_pct": 50.0,
         "run_value_per_100": -0.7
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 11,
+        "woba": 0.227,
+        "xwoba": 0.19,
+        "ba": 0.2,
+        "slg": 0.2,
+        "whiff_pct": 37.5,
+        "hard_hit_pct": 25.0,
+        "run_value_per_100": -3.4
       }
     ]
   },
@@ -10953,18 +10953,6 @@
         "run_value_per_100": 1.2
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 30,
-        "woba": 0.448,
-        "xwoba": 0.38,
-        "ba": 0.28,
-        "slg": 0.68,
-        "whiff_pct": 18.2,
-        "hard_hit_pct": 45.0,
-        "run_value_per_100": 1.7
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 30,
@@ -10975,6 +10963,18 @@
         "whiff_pct": 39.5,
         "hard_hit_pct": 28.6,
         "run_value_per_100": -2.2
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 30,
+        "woba": 0.448,
+        "xwoba": 0.38,
+        "ba": 0.28,
+        "slg": 0.68,
+        "whiff_pct": 18.2,
+        "hard_hit_pct": 45.0,
+        "run_value_per_100": 1.7
       },
       {
         "pitch_type": "CU",
@@ -11166,18 +11166,6 @@
         "run_value_per_100": 0.9
       },
       {
-        "pitch_type": "CU",
-        "pitch_name": "Curveball",
-        "pa": 19,
-        "woba": 0.381,
-        "xwoba": 0.247,
-        "ba": 0.263,
-        "slg": 0.474,
-        "whiff_pct": 11.1,
-        "hard_hit_pct": 42.9,
-        "run_value_per_100": 3.6
-      },
-      {
         "pitch_type": "FC",
         "pitch_name": "Cutter",
         "pa": 19,
@@ -11188,6 +11176,18 @@
         "whiff_pct": 32.6,
         "hard_hit_pct": 20.0,
         "run_value_per_100": -1.6
+      },
+      {
+        "pitch_type": "CU",
+        "pitch_name": "Curveball",
+        "pa": 19,
+        "woba": 0.381,
+        "xwoba": 0.247,
+        "ba": 0.263,
+        "slg": 0.474,
+        "whiff_pct": 11.1,
+        "hard_hit_pct": 42.9,
+        "run_value_per_100": 3.6
       }
     ]
   },
@@ -11870,18 +11870,6 @@
         "run_value_per_100": -3.7
       },
       {
-        "pitch_type": "FS",
-        "pitch_name": "Split-Finger",
-        "pa": 18,
-        "woba": 0.05,
-        "xwoba": 0.2,
-        "ba": 0.056,
-        "slg": 0.056,
-        "whiff_pct": 28.6,
-        "hard_hit_pct": 41.7,
-        "run_value_per_100": -4.2
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 18,
@@ -11892,6 +11880,18 @@
         "whiff_pct": 26.3,
         "hard_hit_pct": 0.0,
         "run_value_per_100": -2.0
+      },
+      {
+        "pitch_type": "FS",
+        "pitch_name": "Split-Finger",
+        "pa": 18,
+        "woba": 0.05,
+        "xwoba": 0.2,
+        "ba": 0.056,
+        "slg": 0.056,
+        "whiff_pct": 28.6,
+        "hard_hit_pct": 41.7,
+        "run_value_per_100": -4.2
       }
     ]
   },
@@ -12530,7 +12530,7 @@
         "pitch_name": "Curveball",
         "pa": 38,
         "woba": 0.35,
-        "xwoba": 0.263,
+        "xwoba": 0.264,
         "ba": 0.235,
         "slg": 0.559,
         "whiff_pct": 38.4,
@@ -13108,18 +13108,6 @@
         "run_value_per_100": -2.3
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 16,
-        "woba": 0.256,
-        "xwoba": 0.24,
-        "ba": 0.214,
-        "slg": 0.214,
-        "whiff_pct": 17.4,
-        "hard_hit_pct": 16.7,
-        "run_value_per_100": -2.1
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 16,
@@ -13130,6 +13118,18 @@
         "whiff_pct": 36.0,
         "hard_hit_pct": 22.2,
         "run_value_per_100": -3.4
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 16,
+        "woba": 0.256,
+        "xwoba": 0.24,
+        "ba": 0.214,
+        "slg": 0.214,
+        "whiff_pct": 17.4,
+        "hard_hit_pct": 16.7,
+        "run_value_per_100": -2.1
       }
     ]
   },
@@ -13234,7 +13234,7 @@
         "pitch_name": "Changeup",
         "pa": 24,
         "woba": 0.492,
-        "xwoba": 0.333,
+        "xwoba": 0.334,
         "ba": 0.417,
         "slg": 0.75,
         "whiff_pct": 26.7,
@@ -14948,7 +14948,7 @@
         "pitch_name": "Curveball",
         "pa": 33,
         "woba": 0.163,
-        "xwoba": 0.207,
+        "xwoba": 0.208,
         "ba": 0.129,
         "slg": 0.129,
         "whiff_pct": 40.0,
@@ -16826,18 +16826,6 @@
         "run_value_per_100": 0.3
       },
       {
-        "pitch_type": "SI",
-        "pitch_name": "Sinker",
-        "pa": 19,
-        "woba": 0.337,
-        "xwoba": 0.324,
-        "ba": 0.25,
-        "slg": 0.375,
-        "whiff_pct": 17.9,
-        "hard_hit_pct": 38.5,
-        "run_value_per_100": -0.5
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 19,
@@ -16848,6 +16836,18 @@
         "whiff_pct": 35.3,
         "hard_hit_pct": 40.0,
         "run_value_per_100": 1.2
+      },
+      {
+        "pitch_type": "SI",
+        "pitch_name": "Sinker",
+        "pa": 19,
+        "woba": 0.337,
+        "xwoba": 0.324,
+        "ba": 0.25,
+        "slg": 0.375,
+        "whiff_pct": 17.9,
+        "hard_hit_pct": 38.5,
+        "run_value_per_100": -0.5
       },
       {
         "pitch_type": "FC",
@@ -16995,7 +16995,7 @@
         "pitch_name": "Curveball",
         "pa": 32,
         "woba": 0.434,
-        "xwoba": 0.383,
+        "xwoba": 0.382,
         "ba": 0.32,
         "slg": 0.52,
         "whiff_pct": 33.3,
@@ -18459,18 +18459,6 @@
         "run_value_per_100": -1.2
       },
       {
-        "pitch_type": "FS",
-        "pitch_name": "Split-Finger",
-        "pa": 23,
-        "woba": 0.217,
-        "xwoba": 0.218,
-        "ba": 0.19,
-        "slg": 0.19,
-        "whiff_pct": 50.0,
-        "hard_hit_pct": 33.3,
-        "run_value_per_100": -1.4
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 23,
@@ -18481,6 +18469,18 @@
         "whiff_pct": 26.1,
         "hard_hit_pct": 30.0,
         "run_value_per_100": 1.7
+      },
+      {
+        "pitch_type": "FS",
+        "pitch_name": "Split-Finger",
+        "pa": 23,
+        "woba": 0.217,
+        "xwoba": 0.218,
+        "ba": 0.19,
+        "slg": 0.19,
+        "whiff_pct": 50.0,
+        "hard_hit_pct": 33.3,
+        "run_value_per_100": -1.4
       }
     ]
   },
@@ -18890,18 +18890,6 @@
         "run_value_per_100": -4.8
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 32,
-        "woba": 0.32,
-        "xwoba": 0.288,
-        "ba": 0.29,
-        "slg": 0.419,
-        "whiff_pct": 24.0,
-        "hard_hit_pct": 26.1,
-        "run_value_per_100": 1.9
-      },
-      {
         "pitch_type": "CH",
         "pitch_name": "Changeup",
         "pa": 32,
@@ -18912,6 +18900,18 @@
         "whiff_pct": 13.7,
         "hard_hit_pct": 38.1,
         "run_value_per_100": 3.8
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 32,
+        "woba": 0.32,
+        "xwoba": 0.288,
+        "ba": 0.29,
+        "slg": 0.419,
+        "whiff_pct": 24.0,
+        "hard_hit_pct": 26.1,
+        "run_value_per_100": 1.9
       },
       {
         "pitch_type": "CU",
@@ -19199,18 +19199,6 @@
         "run_value_per_100": -0.1
       },
       {
-        "pitch_type": "CU",
-        "pitch_name": "Curveball",
-        "pa": 44,
-        "woba": 0.294,
-        "xwoba": 0.27,
-        "ba": 0.243,
-        "slg": 0.27,
-        "whiff_pct": 22.7,
-        "hard_hit_pct": 37.9,
-        "run_value_per_100": 0.6
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 44,
@@ -19221,6 +19209,18 @@
         "whiff_pct": 25.7,
         "hard_hit_pct": 61.5,
         "run_value_per_100": 1.3
+      },
+      {
+        "pitch_type": "CU",
+        "pitch_name": "Curveball",
+        "pa": 44,
+        "woba": 0.294,
+        "xwoba": 0.27,
+        "ba": 0.243,
+        "slg": 0.27,
+        "whiff_pct": 22.7,
+        "hard_hit_pct": 37.9,
+        "run_value_per_100": 0.6
       },
       {
         "pitch_type": "FC",
@@ -19532,18 +19532,6 @@
         "run_value_per_100": 3.9
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 19,
-        "woba": 0.205,
-        "xwoba": 0.362,
-        "ba": 0.125,
-        "slg": 0.125,
-        "whiff_pct": 21.4,
-        "hard_hit_pct": 33.3,
-        "run_value_per_100": -2.4
-      },
-      {
         "pitch_type": "FS",
         "pitch_name": "Split-Finger",
         "pa": 19,
@@ -19554,6 +19542,18 @@
         "whiff_pct": 32.4,
         "hard_hit_pct": 37.5,
         "run_value_per_100": 3.9
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 19,
+        "woba": 0.205,
+        "xwoba": 0.362,
+        "ba": 0.125,
+        "slg": 0.125,
+        "whiff_pct": 21.4,
+        "hard_hit_pct": 33.3,
+        "run_value_per_100": -2.4
       }
     ]
   },
@@ -21735,18 +21735,6 @@
         "run_value_per_100": -1.0
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 13,
-        "woba": 0.331,
-        "xwoba": 0.278,
-        "ba": 0.308,
-        "slg": 0.462,
-        "whiff_pct": 18.2,
-        "hard_hit_pct": 16.7,
-        "run_value_per_100": 0.1
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 13,
@@ -21757,6 +21745,18 @@
         "whiff_pct": 34.4,
         "hard_hit_pct": 54.5,
         "run_value_per_100": -2.7
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 13,
+        "woba": 0.331,
+        "xwoba": 0.278,
+        "ba": 0.308,
+        "slg": 0.462,
+        "whiff_pct": 18.2,
+        "hard_hit_pct": 16.7,
+        "run_value_per_100": 0.1
       }
     ]
   },
@@ -22214,18 +22214,6 @@
         "run_value_per_100": 0.6
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 40,
-        "woba": 0.446,
-        "xwoba": 0.489,
-        "ba": 0.385,
-        "slg": 0.641,
-        "whiff_pct": 27.7,
-        "hard_hit_pct": 30.6,
-        "run_value_per_100": 1.0
-      },
-      {
         "pitch_type": "CH",
         "pitch_name": "Changeup",
         "pa": 40,
@@ -22236,6 +22224,18 @@
         "whiff_pct": 40.0,
         "hard_hit_pct": 37.0,
         "run_value_per_100": -1.1
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 40,
+        "woba": 0.446,
+        "xwoba": 0.489,
+        "ba": 0.385,
+        "slg": 0.641,
+        "whiff_pct": 27.7,
+        "hard_hit_pct": 30.6,
+        "run_value_per_100": 1.0
       },
       {
         "pitch_type": "CU",
@@ -22762,18 +22762,6 @@
         "run_value_per_100": 0.8
       },
       {
-        "pitch_type": "CU",
-        "pitch_name": "Curveball",
-        "pa": 47,
-        "woba": 0.249,
-        "xwoba": 0.253,
-        "ba": 0.136,
-        "slg": 0.341,
-        "whiff_pct": 24.2,
-        "hard_hit_pct": 28.6,
-        "run_value_per_100": -1.1
-      },
-      {
         "pitch_type": "SL",
         "pitch_name": "Slider",
         "pa": 47,
@@ -22784,6 +22772,18 @@
         "whiff_pct": 41.7,
         "hard_hit_pct": 60.0,
         "run_value_per_100": 2.4
+      },
+      {
+        "pitch_type": "CU",
+        "pitch_name": "Curveball",
+        "pa": 47,
+        "woba": 0.249,
+        "xwoba": 0.253,
+        "ba": 0.136,
+        "slg": 0.341,
+        "whiff_pct": 24.2,
+        "hard_hit_pct": 28.6,
+        "run_value_per_100": -1.1
       },
       {
         "pitch_type": "FC",
@@ -24397,18 +24397,6 @@
         "run_value_per_100": -3.5
       },
       {
-        "pitch_type": "FS",
-        "pitch_name": "Split-Finger",
-        "pa": 10,
-        "woba": 0.125,
-        "xwoba": 0.172,
-        "ba": 0.1,
-        "slg": 0.2,
-        "whiff_pct": 41.2,
-        "hard_hit_pct": 16.7,
-        "run_value_per_100": -3.6
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 10,
@@ -24419,6 +24407,18 @@
         "whiff_pct": 25.0,
         "hard_hit_pct": 14.3,
         "run_value_per_100": 5.9
+      },
+      {
+        "pitch_type": "FS",
+        "pitch_name": "Split-Finger",
+        "pa": 10,
+        "woba": 0.125,
+        "xwoba": 0.172,
+        "ba": 0.1,
+        "slg": 0.2,
+        "whiff_pct": 41.2,
+        "hard_hit_pct": 16.7,
+        "run_value_per_100": -3.6
       }
     ]
   },
@@ -24456,7 +24456,7 @@
         "pitch_name": "Slider",
         "pa": 66,
         "woba": 0.282,
-        "xwoba": 0.242,
+        "xwoba": 0.243,
         "ba": 0.183,
         "slg": 0.35,
         "whiff_pct": 48.8,
@@ -24488,18 +24488,6 @@
         "run_value_per_100": 0.7
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 26,
-        "woba": 0.296,
-        "xwoba": 0.375,
-        "ba": 0.174,
-        "slg": 0.304,
-        "whiff_pct": 29.2,
-        "hard_hit_pct": 30.0,
-        "run_value_per_100": 0.4
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 26,
@@ -24510,6 +24498,18 @@
         "whiff_pct": 39.5,
         "hard_hit_pct": 46.7,
         "run_value_per_100": -0.5
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 26,
+        "woba": 0.296,
+        "xwoba": 0.375,
+        "ba": 0.174,
+        "slg": 0.304,
+        "whiff_pct": 29.2,
+        "hard_hit_pct": 30.0,
+        "run_value_per_100": 0.4
       }
     ]
   },
@@ -25311,7 +25311,7 @@
         "pitch_name": "Sinker",
         "pa": 23,
         "woba": 0.205,
-        "xwoba": 0.145,
+        "xwoba": 0.144,
         "ba": 0.182,
         "slg": 0.182,
         "whiff_pct": 10.5,
@@ -25563,18 +25563,6 @@
     "team": "LAD",
     "vs_pitches": [
       {
-        "pitch_type": "FF",
-        "pitch_name": "4-Seam Fastball",
-        "pa": 14,
-        "woba": 0.596,
-        "xwoba": 0.506,
-        "ba": 0.375,
-        "slg": 0.875,
-        "whiff_pct": 17.6,
-        "hard_hit_pct": 16.7,
-        "run_value_per_100": 5.0
-      },
-      {
         "pitch_type": "SI",
         "pitch_name": "Sinker",
         "pa": 14,
@@ -25585,6 +25573,18 @@
         "whiff_pct": 0.0,
         "hard_hit_pct": 58.3,
         "run_value_per_100": -3.2
+      },
+      {
+        "pitch_type": "FF",
+        "pitch_name": "4-Seam Fastball",
+        "pa": 14,
+        "woba": 0.596,
+        "xwoba": 0.506,
+        "ba": 0.375,
+        "slg": 0.875,
+        "whiff_pct": 17.6,
+        "hard_hit_pct": 16.7,
+        "run_value_per_100": 5.0
       }
     ]
   },
@@ -26406,18 +26406,6 @@
         "run_value_per_100": 1.3
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 75,
-        "woba": 0.307,
-        "xwoba": 0.267,
-        "ba": 0.232,
-        "slg": 0.464,
-        "whiff_pct": 33.1,
-        "hard_hit_pct": 47.9,
-        "run_value_per_100": 1.1
-      },
-      {
         "pitch_type": "CH",
         "pitch_name": "Changeup",
         "pa": 75,
@@ -26428,6 +26416,18 @@
         "whiff_pct": 31.7,
         "hard_hit_pct": 32.1,
         "run_value_per_100": 0.2
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 75,
+        "woba": 0.307,
+        "xwoba": 0.267,
+        "ba": 0.232,
+        "slg": 0.464,
+        "whiff_pct": 33.1,
+        "hard_hit_pct": 47.9,
+        "run_value_per_100": 1.1
       },
       {
         "pitch_type": "CU",
@@ -26863,18 +26863,6 @@
         "run_value_per_100": 0.9
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 59,
-        "woba": 0.209,
-        "xwoba": 0.228,
-        "ba": 0.13,
-        "slg": 0.259,
-        "whiff_pct": 38.8,
-        "hard_hit_pct": 37.8,
-        "run_value_per_100": -2.6
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 59,
@@ -26885,6 +26873,18 @@
         "whiff_pct": 39.1,
         "hard_hit_pct": 29.0,
         "run_value_per_100": 1.1
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 59,
+        "woba": 0.209,
+        "xwoba": 0.228,
+        "ba": 0.13,
+        "slg": 0.259,
+        "whiff_pct": 38.8,
+        "hard_hit_pct": 37.8,
+        "run_value_per_100": -2.6
       },
       {
         "pitch_type": "CH",
@@ -27093,18 +27093,6 @@
         "run_value_per_100": 1.1
       },
       {
-        "pitch_type": "CU",
-        "pitch_name": "Curveball",
-        "pa": 18,
-        "woba": 0.15,
-        "xwoba": 0.21,
-        "ba": 0.176,
-        "slg": 0.176,
-        "whiff_pct": 11.1,
-        "hard_hit_pct": 13.3,
-        "run_value_per_100": -2.8
-      },
-      {
         "pitch_type": "FS",
         "pitch_name": "Split-Finger",
         "pa": 18,
@@ -27115,6 +27103,18 @@
         "whiff_pct": 16.0,
         "hard_hit_pct": 28.6,
         "run_value_per_100": -0.3
+      },
+      {
+        "pitch_type": "CU",
+        "pitch_name": "Curveball",
+        "pa": 18,
+        "woba": 0.15,
+        "xwoba": 0.21,
+        "ba": 0.176,
+        "slg": 0.176,
+        "whiff_pct": 11.1,
+        "hard_hit_pct": 13.3,
+        "run_value_per_100": -2.8
       }
     ]
   },
@@ -27299,18 +27299,6 @@
         "run_value_per_100": 1.0
       },
       {
-        "pitch_type": "FS",
-        "pitch_name": "Split-Finger",
-        "pa": 36,
-        "woba": 0.217,
-        "xwoba": 0.22,
-        "ba": 0.129,
-        "slg": 0.194,
-        "whiff_pct": 39.4,
-        "hard_hit_pct": 33.3,
-        "run_value_per_100": -2.0
-      },
-      {
         "pitch_type": "FC",
         "pitch_name": "Cutter",
         "pa": 36,
@@ -27321,6 +27309,18 @@
         "whiff_pct": 14.5,
         "hard_hit_pct": 34.5,
         "run_value_per_100": -1.8
+      },
+      {
+        "pitch_type": "FS",
+        "pitch_name": "Split-Finger",
+        "pa": 36,
+        "woba": 0.217,
+        "xwoba": 0.22,
+        "ba": 0.129,
+        "slg": 0.194,
+        "whiff_pct": 39.4,
+        "hard_hit_pct": 33.3,
+        "run_value_per_100": -2.0
       }
     ]
   },
@@ -27852,18 +27852,6 @@
         "run_value_per_100": -0.9
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 42,
-        "woba": 0.243,
-        "xwoba": 0.244,
-        "ba": 0.065,
-        "slg": 0.129,
-        "whiff_pct": 42.9,
-        "hard_hit_pct": 5.6,
-        "run_value_per_100": -0.9
-      },
-      {
         "pitch_type": "CH",
         "pitch_name": "Changeup",
         "pa": 42,
@@ -27874,6 +27862,18 @@
         "whiff_pct": 34.5,
         "hard_hit_pct": 34.6,
         "run_value_per_100": -0.6
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 42,
+        "woba": 0.243,
+        "xwoba": 0.244,
+        "ba": 0.065,
+        "slg": 0.129,
+        "whiff_pct": 42.9,
+        "hard_hit_pct": 5.6,
+        "run_value_per_100": -0.9
       },
       {
         "pitch_type": "CU",
@@ -28137,18 +28137,6 @@
         "run_value_per_100": 0.3
       },
       {
-        "pitch_type": "SL",
-        "pitch_name": "Slider",
-        "pa": 61,
-        "woba": 0.37,
-        "xwoba": 0.368,
-        "ba": 0.226,
-        "slg": 0.585,
-        "whiff_pct": 42.6,
-        "hard_hit_pct": 56.7,
-        "run_value_per_100": 2.3
-      },
-      {
         "pitch_type": "SI",
         "pitch_name": "Sinker",
         "pa": 61,
@@ -28159,6 +28147,18 @@
         "whiff_pct": 22.2,
         "hard_hit_pct": 47.4,
         "run_value_per_100": 0.1
+      },
+      {
+        "pitch_type": "SL",
+        "pitch_name": "Slider",
+        "pa": 61,
+        "woba": 0.37,
+        "xwoba": 0.368,
+        "ba": 0.226,
+        "slg": 0.585,
+        "whiff_pct": 42.6,
+        "hard_hit_pct": 56.7,
+        "run_value_per_100": 2.3
       },
       {
         "pitch_type": "CU",
@@ -28264,18 +28264,6 @@
         "run_value_per_100": 1.0
       },
       {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 10,
-        "woba": 0.23,
-        "xwoba": 0.259,
-        "ba": 0.125,
-        "slg": 0.125,
-        "whiff_pct": 40.6,
-        "hard_hit_pct": 25.0,
-        "run_value_per_100": -1.2
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 10,
@@ -28286,6 +28274,18 @@
         "whiff_pct": 33.3,
         "hard_hit_pct": 50.0,
         "run_value_per_100": 2.2
+      },
+      {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 10,
+        "woba": 0.23,
+        "xwoba": 0.259,
+        "ba": 0.125,
+        "slg": 0.125,
+        "whiff_pct": 40.6,
+        "hard_hit_pct": 25.0,
+        "run_value_per_100": -1.2
       },
       {
         "pitch_type": "FC",
@@ -29654,7 +29654,7 @@
         "pitch_name": "Slider",
         "pa": 34,
         "woba": 0.394,
-        "xwoba": 0.323,
+        "xwoba": 0.324,
         "ba": 0.25,
         "slg": 0.536,
         "whiff_pct": 39.1,
@@ -30081,6 +30081,18 @@
         "run_value_per_100": -0.4
       },
       {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 13,
+        "woba": 0.192,
+        "xwoba": 0.241,
+        "ba": 0.167,
+        "slg": 0.167,
+        "whiff_pct": 37.5,
+        "hard_hit_pct": 12.5,
+        "run_value_per_100": -1.4
+      },
+      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 13,
@@ -30103,18 +30115,6 @@
         "whiff_pct": 29.4,
         "hard_hit_pct": 50.0,
         "run_value_per_100": 3.9
-      },
-      {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 13,
-        "woba": 0.192,
-        "xwoba": 0.241,
-        "ba": 0.167,
-        "slg": 0.167,
-        "whiff_pct": 37.5,
-        "hard_hit_pct": 12.5,
-        "run_value_per_100": -1.4
       }
     ]
   },
@@ -30160,18 +30160,6 @@
         "run_value_per_100": -2.7
       },
       {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 30,
-        "woba": 0.23,
-        "xwoba": 0.244,
-        "ba": 0.179,
-        "slg": 0.393,
-        "whiff_pct": 17.1,
-        "hard_hit_pct": 24.0,
-        "run_value_per_100": -0.3
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 30,
@@ -30182,6 +30170,18 @@
         "whiff_pct": 33.9,
         "hard_hit_pct": 28.6,
         "run_value_per_100": -1.0
+      },
+      {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 30,
+        "woba": 0.23,
+        "xwoba": 0.244,
+        "ba": 0.179,
+        "slg": 0.393,
+        "whiff_pct": 17.1,
+        "hard_hit_pct": 24.0,
+        "run_value_per_100": -0.3
       },
       {
         "pitch_type": "CU",
@@ -30598,18 +30598,6 @@
         "run_value_per_100": 0.1
       },
       {
-        "pitch_type": "SI",
-        "pitch_name": "Sinker",
-        "pa": 16,
-        "woba": 0.322,
-        "xwoba": 0.414,
-        "ba": 0.231,
-        "slg": 0.308,
-        "whiff_pct": 35.0,
-        "hard_hit_pct": 100.0,
-        "run_value_per_100": -1.5
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 16,
@@ -30620,6 +30608,18 @@
         "whiff_pct": 50.0,
         "hard_hit_pct": 40.0,
         "run_value_per_100": -2.4
+      },
+      {
+        "pitch_type": "SI",
+        "pitch_name": "Sinker",
+        "pa": 16,
+        "woba": 0.322,
+        "xwoba": 0.414,
+        "ba": 0.231,
+        "slg": 0.308,
+        "whiff_pct": 35.0,
+        "hard_hit_pct": 100.0,
+        "run_value_per_100": -1.5
       },
       {
         "pitch_type": "CH",
@@ -30895,18 +30895,6 @@
         "run_value_per_100": -1.1
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 19,
-        "woba": 0.303,
-        "xwoba": 0.255,
-        "ba": 0.222,
-        "slg": 0.444,
-        "whiff_pct": 39.6,
-        "hard_hit_pct": 25.0,
-        "run_value_per_100": -1.6
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 19,
@@ -30917,6 +30905,18 @@
         "whiff_pct": 36.4,
         "hard_hit_pct": 33.3,
         "run_value_per_100": -0.8
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 19,
+        "woba": 0.303,
+        "xwoba": 0.255,
+        "ba": 0.222,
+        "slg": 0.444,
+        "whiff_pct": 39.6,
+        "hard_hit_pct": 25.0,
+        "run_value_per_100": -1.6
       },
       {
         "pitch_type": "CU",
@@ -32525,7 +32525,7 @@
         "pitch_name": "Slider",
         "pa": 88,
         "woba": 0.321,
-        "xwoba": 0.271,
+        "xwoba": 0.272,
         "ba": 0.26,
         "slg": 0.377,
         "whiff_pct": 42.3,
@@ -32604,7 +32604,7 @@
         "pitch_name": "Changeup",
         "pa": 48,
         "woba": 0.303,
-        "xwoba": 0.284,
+        "xwoba": 0.285,
         "ba": 0.2,
         "slg": 0.356,
         "whiff_pct": 36.1,
@@ -32830,18 +32830,6 @@
         "run_value_per_100": -1.0
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 36,
-        "woba": 0.473,
-        "xwoba": 0.442,
-        "ba": 0.364,
-        "slg": 0.727,
-        "whiff_pct": 16.2,
-        "hard_hit_pct": 60.0,
-        "run_value_per_100": 2.2
-      },
-      {
         "pitch_type": "SL",
         "pitch_name": "Slider",
         "pa": 36,
@@ -32852,6 +32840,18 @@
         "whiff_pct": 24.1,
         "hard_hit_pct": 46.4,
         "run_value_per_100": 2.0
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 36,
+        "woba": 0.473,
+        "xwoba": 0.442,
+        "ba": 0.364,
+        "slg": 0.727,
+        "whiff_pct": 16.2,
+        "hard_hit_pct": 60.0,
+        "run_value_per_100": 2.2
       },
       {
         "pitch_type": "ST",
@@ -32928,18 +32928,6 @@
         "run_value_per_100": 4.8
       },
       {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 37,
-        "woba": 0.275,
-        "xwoba": 0.208,
-        "ba": 0.206,
-        "slg": 0.382,
-        "whiff_pct": 27.3,
-        "hard_hit_pct": 22.7,
-        "run_value_per_100": 0.2
-      },
-      {
         "pitch_type": "SI",
         "pitch_name": "Sinker",
         "pa": 37,
@@ -32950,6 +32938,18 @@
         "whiff_pct": 13.0,
         "hard_hit_pct": 44.8,
         "run_value_per_100": 1.1
+      },
+      {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 37,
+        "woba": 0.275,
+        "xwoba": 0.208,
+        "ba": 0.206,
+        "slg": 0.382,
+        "whiff_pct": 27.3,
+        "hard_hit_pct": 22.7,
+        "run_value_per_100": 0.2
       },
       {
         "pitch_type": "FC",
@@ -33004,7 +33004,7 @@
         "pitch_name": "Sweeper",
         "pa": 10,
         "woba": 0.3,
-        "xwoba": 0.331,
+        "xwoba": 0.332,
         "ba": 0.143,
         "slg": 0.143,
         "whiff_pct": 20.0,
@@ -33443,18 +33443,6 @@
         "run_value_per_100": 2.1
       },
       {
-        "pitch_type": "CU",
-        "pitch_name": "Curveball",
-        "pa": 51,
-        "woba": 0.3,
-        "xwoba": 0.33,
-        "ba": 0.195,
-        "slg": 0.317,
-        "whiff_pct": 16.3,
-        "hard_hit_pct": 38.9,
-        "run_value_per_100": -0.2
-      },
-      {
         "pitch_type": "CH",
         "pitch_name": "Changeup",
         "pa": 51,
@@ -33465,6 +33453,18 @@
         "whiff_pct": 12.9,
         "hard_hit_pct": 55.0,
         "run_value_per_100": 2.1
+      },
+      {
+        "pitch_type": "CU",
+        "pitch_name": "Curveball",
+        "pa": 51,
+        "woba": 0.3,
+        "xwoba": 0.33,
+        "ba": 0.195,
+        "slg": 0.317,
+        "whiff_pct": 16.3,
+        "hard_hit_pct": 38.9,
+        "run_value_per_100": -0.2
       },
       {
         "pitch_type": "ST",
@@ -34573,6 +34573,18 @@
         "run_value_per_100": 0.8
       },
       {
+        "pitch_type": "SL",
+        "pitch_name": "Slider",
+        "pa": 31,
+        "woba": 0.344,
+        "xwoba": 0.243,
+        "ba": 0.233,
+        "slg": 0.567,
+        "whiff_pct": 30.0,
+        "hard_hit_pct": 33.3,
+        "run_value_per_100": 1.8
+      },
+      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 31,
@@ -34595,18 +34607,6 @@
         "whiff_pct": 19.4,
         "hard_hit_pct": 41.7,
         "run_value_per_100": 5.1
-      },
-      {
-        "pitch_type": "SL",
-        "pitch_name": "Slider",
-        "pa": 31,
-        "woba": 0.344,
-        "xwoba": 0.243,
-        "ba": 0.233,
-        "slg": 0.567,
-        "whiff_pct": 30.0,
-        "hard_hit_pct": 33.3,
-        "run_value_per_100": 1.8
       },
       {
         "pitch_type": "ST",
@@ -34664,18 +34664,6 @@
         "run_value_per_100": 5.1
       },
       {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 10,
-        "woba": 0.0,
-        "xwoba": 0.109,
-        "ba": 0.0,
-        "slg": 0.0,
-        "whiff_pct": 52.9,
-        "hard_hit_pct": 60.0,
-        "run_value_per_100": -4.0
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 10,
@@ -34686,6 +34674,18 @@
         "whiff_pct": 25.0,
         "hard_hit_pct": 80.0,
         "run_value_per_100": 2.8
+      },
+      {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 10,
+        "woba": 0.0,
+        "xwoba": 0.109,
+        "ba": 0.0,
+        "slg": 0.0,
+        "whiff_pct": 52.9,
+        "hard_hit_pct": 60.0,
+        "run_value_per_100": -4.0
       },
       {
         "pitch_type": "FC",
@@ -34944,18 +34944,6 @@
     "team": "PIT",
     "vs_pitches": [
       {
-        "pitch_type": "FF",
-        "pitch_name": "4-Seam Fastball",
-        "pa": 156,
-        "woba": 0.342,
-        "xwoba": 0.36,
-        "ba": 0.287,
-        "slg": 0.382,
-        "whiff_pct": 16.0,
-        "hard_hit_pct": 40.9,
-        "run_value_per_100": 0.0
-      },
-      {
         "pitch_type": "SI",
         "pitch_name": "Sinker",
         "pa": 156,
@@ -34966,6 +34954,18 @@
         "whiff_pct": 17.9,
         "hard_hit_pct": 37.6,
         "run_value_per_100": 0.2
+      },
+      {
+        "pitch_type": "FF",
+        "pitch_name": "4-Seam Fastball",
+        "pa": 156,
+        "woba": 0.342,
+        "xwoba": 0.36,
+        "ba": 0.287,
+        "slg": 0.382,
+        "whiff_pct": 16.0,
+        "hard_hit_pct": 40.9,
+        "run_value_per_100": 0.0
       },
       {
         "pitch_type": "SL",
@@ -35695,7 +35695,7 @@
         "pitch_name": "Slider",
         "pa": 38,
         "woba": 0.195,
-        "xwoba": 0.279,
+        "xwoba": 0.278,
         "ba": 0.111,
         "slg": 0.278,
         "whiff_pct": 29.9,
@@ -37125,18 +37125,6 @@
         "run_value_per_100": -1.8
       },
       {
-        "pitch_type": "SL",
-        "pitch_name": "Slider",
-        "pa": 22,
-        "woba": 0.343,
-        "xwoba": 0.319,
-        "ba": 0.286,
-        "slg": 0.476,
-        "whiff_pct": 10.5,
-        "hard_hit_pct": 41.2,
-        "run_value_per_100": 0.6
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 22,
@@ -37147,6 +37135,18 @@
         "whiff_pct": 15.6,
         "hard_hit_pct": 35.0,
         "run_value_per_100": 0.2
+      },
+      {
+        "pitch_type": "SL",
+        "pitch_name": "Slider",
+        "pa": 22,
+        "woba": 0.343,
+        "xwoba": 0.319,
+        "ba": 0.286,
+        "slg": 0.476,
+        "whiff_pct": 10.5,
+        "hard_hit_pct": 41.2,
+        "run_value_per_100": 0.6
       },
       {
         "pitch_type": "CU",
@@ -37161,18 +37161,6 @@
         "run_value_per_100": -2.3
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 13,
-        "woba": 0.496,
-        "xwoba": 0.381,
-        "ba": 0.364,
-        "slg": 0.727,
-        "whiff_pct": 8.6,
-        "hard_hit_pct": 23.1,
-        "run_value_per_100": 1.5
-      },
-      {
         "pitch_type": "FS",
         "pitch_name": "Split-Finger",
         "pa": 13,
@@ -37183,6 +37171,18 @@
         "whiff_pct": 31.0,
         "hard_hit_pct": 37.5,
         "run_value_per_100": -0.1
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 13,
+        "woba": 0.496,
+        "xwoba": 0.381,
+        "ba": 0.364,
+        "slg": 0.727,
+        "whiff_pct": 8.6,
+        "hard_hit_pct": 23.1,
+        "run_value_per_100": 1.5
       }
     ]
   },
@@ -37319,18 +37319,6 @@
         "run_value_per_100": 0.4
       },
       {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 90,
-        "woba": 0.359,
-        "xwoba": 0.403,
-        "ba": 0.277,
-        "slg": 0.518,
-        "whiff_pct": 26.2,
-        "hard_hit_pct": 47.1,
-        "run_value_per_100": 1.3
-      },
-      {
         "pitch_type": "SL",
         "pitch_name": "Slider",
         "pa": 90,
@@ -37341,6 +37329,18 @@
         "whiff_pct": 30.8,
         "hard_hit_pct": 52.7,
         "run_value_per_100": 2.2
+      },
+      {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 90,
+        "woba": 0.359,
+        "xwoba": 0.403,
+        "ba": 0.277,
+        "slg": 0.518,
+        "whiff_pct": 26.2,
+        "hard_hit_pct": 47.1,
+        "run_value_per_100": 1.3
       },
       {
         "pitch_type": "CU",
@@ -37620,24 +37620,12 @@
         "pitch_name": "Slider",
         "pa": 24,
         "woba": 0.458,
-        "xwoba": 0.473,
+        "xwoba": 0.472,
         "ba": 0.304,
         "slg": 0.783,
         "whiff_pct": 30.8,
         "hard_hit_pct": 57.1,
         "run_value_per_100": 3.8
-      },
-      {
-        "pitch_type": "CU",
-        "pitch_name": "Curveball",
-        "pa": 16,
-        "woba": 0.584,
-        "xwoba": 0.418,
-        "ba": 0.429,
-        "slg": 0.929,
-        "whiff_pct": 40.0,
-        "hard_hit_pct": 50.0,
-        "run_value_per_100": 4.0
       },
       {
         "pitch_type": "CH",
@@ -37650,6 +37638,18 @@
         "whiff_pct": 40.0,
         "hard_hit_pct": 33.3,
         "run_value_per_100": 3.2
+      },
+      {
+        "pitch_type": "CU",
+        "pitch_name": "Curveball",
+        "pa": 16,
+        "woba": 0.584,
+        "xwoba": 0.418,
+        "ba": 0.429,
+        "slg": 0.929,
+        "whiff_pct": 40.0,
+        "hard_hit_pct": 50.0,
+        "run_value_per_100": 4.0
       },
       {
         "pitch_type": "FC",
@@ -37790,7 +37790,7 @@
         "pitch_name": "Curveball",
         "pa": 10,
         "woba": 0.18,
-        "xwoba": 0.189,
+        "xwoba": 0.188,
         "ba": 0.2,
         "slg": 0.2,
         "whiff_pct": 47.4,
@@ -37896,18 +37896,6 @@
         "run_value_per_100": 0.6
       },
       {
-        "pitch_type": "SL",
-        "pitch_name": "Slider",
-        "pa": 45,
-        "woba": 0.279,
-        "xwoba": 0.2,
-        "ba": 0.2,
-        "slg": 0.375,
-        "whiff_pct": 34.9,
-        "hard_hit_pct": 38.5,
-        "run_value_per_100": -0.6
-      },
-      {
         "pitch_type": "SI",
         "pitch_name": "Sinker",
         "pa": 45,
@@ -37918,6 +37906,18 @@
         "whiff_pct": 9.7,
         "hard_hit_pct": 46.2,
         "run_value_per_100": 0.2
+      },
+      {
+        "pitch_type": "SL",
+        "pitch_name": "Slider",
+        "pa": 45,
+        "woba": 0.279,
+        "xwoba": 0.2,
+        "ba": 0.2,
+        "slg": 0.375,
+        "whiff_pct": 34.9,
+        "hard_hit_pct": 38.5,
+        "run_value_per_100": -0.6
       },
       {
         "pitch_type": "CH",
@@ -38223,7 +38223,7 @@
         "pitch_name": "Cutter",
         "pa": 26,
         "woba": 0.24,
-        "xwoba": 0.204,
+        "xwoba": 0.203,
         "ba": 0.13,
         "slg": 0.304,
         "whiff_pct": 39.0,
@@ -38523,18 +38523,6 @@
         "run_value_per_100": -4.8
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 12,
-        "woba": 0.075,
-        "xwoba": 0.3,
-        "ba": 0.091,
-        "slg": 0.091,
-        "whiff_pct": 23.1,
-        "hard_hit_pct": 16.7,
-        "run_value_per_100": -4.2
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 12,
@@ -38545,6 +38533,18 @@
         "whiff_pct": 27.8,
         "hard_hit_pct": 16.7,
         "run_value_per_100": -2.0
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 12,
+        "woba": 0.075,
+        "xwoba": 0.3,
+        "ba": 0.091,
+        "slg": 0.091,
+        "whiff_pct": 23.1,
+        "hard_hit_pct": 16.7,
+        "run_value_per_100": -4.2
       }
     ]
   },
@@ -39071,18 +39071,6 @@
         "run_value_per_100": 1.2
       },
       {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 35,
-        "woba": 0.381,
-        "xwoba": 0.35,
-        "ba": 0.286,
-        "slg": 0.321,
-        "whiff_pct": 13.8,
-        "hard_hit_pct": 38.5,
-        "run_value_per_100": 2.3
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 35,
@@ -39093,6 +39081,18 @@
         "whiff_pct": 28.1,
         "hard_hit_pct": 28.6,
         "run_value_per_100": 0.5
+      },
+      {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 35,
+        "woba": 0.381,
+        "xwoba": 0.35,
+        "ba": 0.286,
+        "slg": 0.321,
+        "whiff_pct": 13.8,
+        "hard_hit_pct": 38.5,
+        "run_value_per_100": 2.3
       },
       {
         "pitch_type": "CU",
@@ -39684,18 +39684,6 @@
         "run_value_per_100": 1.5
       },
       {
-        "pitch_type": "FS",
-        "pitch_name": "Split-Finger",
-        "pa": 18,
-        "woba": 0.139,
-        "xwoba": 0.218,
-        "ba": 0.118,
-        "slg": 0.118,
-        "whiff_pct": 3.8,
-        "hard_hit_pct": 18.8,
-        "run_value_per_100": -6.0
-      },
-      {
         "pitch_type": "CU",
         "pitch_name": "Curveball",
         "pa": 18,
@@ -39706,6 +39694,18 @@
         "whiff_pct": 11.8,
         "hard_hit_pct": 35.3,
         "run_value_per_100": 4.9
+      },
+      {
+        "pitch_type": "FS",
+        "pitch_name": "Split-Finger",
+        "pa": 18,
+        "woba": 0.139,
+        "xwoba": 0.218,
+        "ba": 0.118,
+        "slg": 0.118,
+        "whiff_pct": 3.8,
+        "hard_hit_pct": 18.8,
+        "run_value_per_100": -6.0
       }
     ]
   },
@@ -41230,18 +41230,6 @@
         "run_value_per_100": -1.2
       },
       {
-        "pitch_type": "SI",
-        "pitch_name": "Sinker",
-        "pa": 19,
-        "woba": 0.482,
-        "xwoba": 0.478,
-        "ba": 0.412,
-        "slg": 0.647,
-        "whiff_pct": 10.0,
-        "hard_hit_pct": 66.7,
-        "run_value_per_100": 2.0
-      },
-      {
         "pitch_type": "SL",
         "pitch_name": "Slider",
         "pa": 19,
@@ -41252,6 +41240,18 @@
         "whiff_pct": 33.3,
         "hard_hit_pct": 33.3,
         "run_value_per_100": -4.1
+      },
+      {
+        "pitch_type": "SI",
+        "pitch_name": "Sinker",
+        "pa": 19,
+        "woba": 0.482,
+        "xwoba": 0.478,
+        "ba": 0.412,
+        "slg": 0.647,
+        "whiff_pct": 10.0,
+        "hard_hit_pct": 66.7,
+        "run_value_per_100": 2.0
       },
       {
         "pitch_type": "ST",
@@ -42506,18 +42506,6 @@
         "run_value_per_100": -1.7
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 13,
-        "woba": 0.373,
-        "xwoba": 0.327,
-        "ba": 0.308,
-        "slg": 0.385,
-        "whiff_pct": 15.8,
-        "hard_hit_pct": 18.2,
-        "run_value_per_100": 0.9
-      },
-      {
         "pitch_type": "CH",
         "pitch_name": "Changeup",
         "pa": 13,
@@ -42528,6 +42516,18 @@
         "whiff_pct": 47.8,
         "hard_hit_pct": 40.0,
         "run_value_per_100": -0.1
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 13,
+        "woba": 0.373,
+        "xwoba": 0.327,
+        "ba": 0.308,
+        "slg": 0.385,
+        "whiff_pct": 15.8,
+        "hard_hit_pct": 18.2,
+        "run_value_per_100": 0.9
       }
     ]
   },
@@ -42589,7 +42589,7 @@
         "pitch_name": "Sweeper",
         "pa": 18,
         "woba": 0.05,
-        "xwoba": 0.154,
+        "xwoba": 0.155,
         "ba": 0.056,
         "slg": 0.056,
         "whiff_pct": 32.5,
@@ -43040,18 +43040,6 @@
         "run_value_per_100": 0.7
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 28,
-        "woba": 0.363,
-        "xwoba": 0.342,
-        "ba": 0.227,
-        "slg": 0.409,
-        "whiff_pct": 11.6,
-        "hard_hit_pct": 31.6,
-        "run_value_per_100": 1.1
-      },
-      {
         "pitch_type": "FS",
         "pitch_name": "Split-Finger",
         "pa": 28,
@@ -43062,6 +43050,18 @@
         "whiff_pct": 49.0,
         "hard_hit_pct": 50.0,
         "run_value_per_100": 0.0
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 28,
+        "woba": 0.363,
+        "xwoba": 0.342,
+        "ba": 0.227,
+        "slg": 0.409,
+        "whiff_pct": 11.6,
+        "hard_hit_pct": 31.6,
+        "run_value_per_100": 1.1
       },
       {
         "pitch_type": "ST",
@@ -44316,18 +44316,6 @@
         "run_value_per_100": -0.1
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 15,
-        "woba": 0.347,
-        "xwoba": 0.307,
-        "ba": 0.333,
-        "slg": 0.467,
-        "whiff_pct": 13.0,
-        "hard_hit_pct": 33.3,
-        "run_value_per_100": 1.3
-      },
-      {
         "pitch_type": "FC",
         "pitch_name": "Cutter",
         "pa": 15,
@@ -44338,6 +44326,18 @@
         "whiff_pct": 32.3,
         "hard_hit_pct": 58.3,
         "run_value_per_100": -0.8
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 15,
+        "woba": 0.347,
+        "xwoba": 0.307,
+        "ba": 0.333,
+        "slg": 0.467,
+        "whiff_pct": 13.0,
+        "hard_hit_pct": 33.3,
+        "run_value_per_100": 1.3
       },
       {
         "pitch_type": "CU",
@@ -44704,18 +44704,6 @@
         "run_value_per_100": 0.0
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 12,
-        "woba": 0.242,
-        "xwoba": 0.15,
-        "ba": 0.167,
-        "slg": 0.417,
-        "whiff_pct": 8.3,
-        "hard_hit_pct": 27.3,
-        "run_value_per_100": -1.6
-      },
-      {
         "pitch_type": "FS",
         "pitch_name": "Split-Finger",
         "pa": 12,
@@ -44726,6 +44714,18 @@
         "whiff_pct": 30.0,
         "hard_hit_pct": 50.0,
         "run_value_per_100": -1.5
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 12,
+        "woba": 0.242,
+        "xwoba": 0.15,
+        "ba": 0.167,
+        "slg": 0.417,
+        "whiff_pct": 8.3,
+        "hard_hit_pct": 27.3,
+        "run_value_per_100": -1.6
       }
     ]
   },
@@ -44771,18 +44771,6 @@
         "run_value_per_100": 0.9
       },
       {
-        "pitch_type": "CH",
-        "pitch_name": "Changeup",
-        "pa": 16,
-        "woba": 0.191,
-        "xwoba": 0.203,
-        "ba": 0.2,
-        "slg": 0.267,
-        "whiff_pct": 51.6,
-        "hard_hit_pct": 10.0,
-        "run_value_per_100": -2.5
-      },
-      {
         "pitch_type": "FC",
         "pitch_name": "Cutter",
         "pa": 16,
@@ -44793,6 +44781,18 @@
         "whiff_pct": 12.5,
         "hard_hit_pct": 0.0,
         "run_value_per_100": -6.8
+      },
+      {
+        "pitch_type": "CH",
+        "pitch_name": "Changeup",
+        "pa": 16,
+        "woba": 0.191,
+        "xwoba": 0.203,
+        "ba": 0.2,
+        "slg": 0.267,
+        "whiff_pct": 51.6,
+        "hard_hit_pct": 10.0,
+        "run_value_per_100": -2.5
       },
       {
         "pitch_type": "CU",
@@ -45068,18 +45068,6 @@
         "run_value_per_100": 1.0
       },
       {
-        "pitch_type": "FC",
-        "pitch_name": "Cutter",
-        "pa": 56,
-        "woba": 0.159,
-        "xwoba": 0.302,
-        "ba": 0.08,
-        "slg": 0.14,
-        "whiff_pct": 20.2,
-        "hard_hit_pct": 41.5,
-        "run_value_per_100": -3.9
-      },
-      {
         "pitch_type": "CH",
         "pitch_name": "Changeup",
         "pa": 56,
@@ -45090,6 +45078,18 @@
         "whiff_pct": 30.6,
         "hard_hit_pct": 42.6,
         "run_value_per_100": 1.0
+      },
+      {
+        "pitch_type": "FC",
+        "pitch_name": "Cutter",
+        "pa": 56,
+        "woba": 0.159,
+        "xwoba": 0.302,
+        "ba": 0.08,
+        "slg": 0.14,
+        "whiff_pct": 20.2,
+        "hard_hit_pct": 41.5,
+        "run_value_per_100": -3.9
       },
       {
         "pitch_type": "CU",
@@ -45305,18 +45305,6 @@
         "run_value_per_100": -1.4
       },
       {
-        "pitch_type": "SI",
-        "pitch_name": "Sinker",
-        "pa": 33,
-        "woba": 0.402,
-        "xwoba": 0.395,
-        "ba": 0.276,
-        "slg": 0.586,
-        "whiff_pct": 10.4,
-        "hard_hit_pct": 35.7,
-        "run_value_per_100": 0.9
-      },
-      {
         "pitch_type": "CH",
         "pitch_name": "Changeup",
         "pa": 33,
@@ -45327,6 +45315,18 @@
         "whiff_pct": 25.8,
         "hard_hit_pct": 30.8,
         "run_value_per_100": -0.5
+      },
+      {
+        "pitch_type": "SI",
+        "pitch_name": "Sinker",
+        "pa": 33,
+        "woba": 0.402,
+        "xwoba": 0.395,
+        "ba": 0.276,
+        "slg": 0.586,
+        "whiff_pct": 10.4,
+        "hard_hit_pct": 35.7,
+        "run_value_per_100": 0.9
       },
       {
         "pitch_type": "FC",
@@ -45712,18 +45712,6 @@
         "run_value_per_100": 1.0
       },
       {
-        "pitch_type": "FS",
-        "pitch_name": "Split-Finger",
-        "pa": 17,
-        "woba": 0.094,
-        "xwoba": 0.13,
-        "ba": 0.067,
-        "slg": 0.067,
-        "whiff_pct": 48.6,
-        "hard_hit_pct": 18.2,
-        "run_value_per_100": -4.1
-      },
-      {
         "pitch_type": "ST",
         "pitch_name": "Sweeper",
         "pa": 17,
@@ -45734,6 +45722,18 @@
         "whiff_pct": 32.1,
         "hard_hit_pct": 37.5,
         "run_value_per_100": -2.0
+      },
+      {
+        "pitch_type": "FS",
+        "pitch_name": "Split-Finger",
+        "pa": 17,
+        "woba": 0.094,
+        "xwoba": 0.13,
+        "ba": 0.067,
+        "slg": 0.067,
+        "whiff_pct": 48.6,
+        "hard_hit_pct": 18.2,
+        "run_value_per_100": -4.1
       }
     ]
   },
@@ -46377,7 +46377,7 @@
         "pitch_name": "Sinker",
         "pa": 115,
         "woba": 0.363,
-        "xwoba": 0.33,
+        "xwoba": 0.329,
         "ba": 0.317,
         "slg": 0.386,
         "whiff_pct": 6.2,
@@ -46792,18 +46792,6 @@
         "run_value_per_100": -3.5
       },
       {
-        "pitch_type": "ST",
-        "pitch_name": "Sweeper",
-        "pa": 13,
-        "woba": 0.138,
-        "xwoba": 0.216,
-        "ba": 0.154,
-        "slg": 0.154,
-        "whiff_pct": 44.8,
-        "hard_hit_pct": 16.7,
-        "run_value_per_100": -2.8
-      },
-      {
         "pitch_type": "FS",
         "pitch_name": "Split-Finger",
         "pa": 13,
@@ -46814,6 +46802,18 @@
         "whiff_pct": 10.5,
         "hard_hit_pct": 27.3,
         "run_value_per_100": 9.1
+      },
+      {
+        "pitch_type": "ST",
+        "pitch_name": "Sweeper",
+        "pa": 13,
+        "woba": 0.138,
+        "xwoba": 0.216,
+        "ba": 0.154,
+        "slg": 0.154,
+        "whiff_pct": 44.8,
+        "hard_hit_pct": 16.7,
+        "run_value_per_100": -2.8
       },
       {
         "pitch_type": "FC",
