@@ -329,7 +329,11 @@ export default function PlayerWarTable({ players, legendWar }: Props) {
                   </div>
                 </td>
                 <td className="py-2.5 px-3 text-center text-538-muted text-xs">{player.position ?? '—'}</td>
-                <td className="py-2.5 px-3 text-center text-xs font-semibold text-538-muted">{player.team}</td>
+                <td className="py-2.5 px-3 text-center text-xs font-semibold text-538-muted" title={player.team}>
+                  <span className="inline-flex justify-center">
+                    {ESPN_ABBR[player.team] ? <TeamLogo team={player.team} size={24} /> : player.team}
+                  </span>
+                </td>
                 <td className="py-2.5 px-3 text-right text-538-muted text-xs">{player.g}</td>
                 <td className="py-2.5 px-3 text-right text-538-muted text-xs">
                   {player.player_type === 'pitcher' ? (player.ip?.toFixed(1) ?? '—') : player.pa}
