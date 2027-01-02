@@ -1,0 +1,254 @@
+{
+ "date": "2027-01-02",
+ "category": "Data",
+ "title": "Which teams won more, or fewer, games than their runs said?",
+ "dek": "Run differential explains most of the standings. The Tigers and Angels fell well short of it, and the Rays and Reds beat it.",
+ "cover": {
+  "playerId": 694973,
+  "alt": "Paul Skenes"
+ },
+ "blocks": [
+  {
+   "type": "p",
+   "text": "Run differential, runs scored minus runs allowed, is the quickest guide to how good a team was. In 2026 it tracked wins closely across the 30 clubs, with a correlation of 0.89. Each extra 11 runs went with about one extra win."
+  },
+  {
+   "type": "chart",
+   "chart": {
+    "kind": "scatter",
+    "title": "Runs predict wins, with misses",
+    "subtitle": "2026 regular season. Run differential against wins, one dot per team.",
+    "xLabel": "Run differential",
+    "yLabel": "Wins",
+    "points": [
+     {
+      "x": 214,
+      "y": 103,
+      "label": "MIL"
+     },
+     {
+      "x": 201,
+      "y": 100,
+      "label": "LAD"
+     },
+     {
+      "x": 86,
+      "y": 98,
+      "label": "TB"
+     },
+     {
+      "x": 116,
+      "y": 94,
+      "label": "ATL"
+     },
+     {
+      "x": 138,
+      "y": 93,
+      "label": "NYY"
+     },
+     {
+      "x": 41,
+      "y": 91,
+      "label": "SD"
+     },
+     {
+      "x": 147,
+      "y": 89,
+      "label": "CHC"
+     },
+     {
+      "x": 15,
+      "y": 88,
+      "label": "PHI"
+     },
+     {
+      "x": 78,
+      "y": 87,
+      "label": "BOS"
+     },
+     {
+      "x": 9,
+      "y": 86,
+      "label": "AZ"
+     },
+     {
+      "x": 11,
+      "y": 85,
+      "label": "CLE"
+     },
+     {
+      "x": 56,
+      "y": 84,
+      "label": "CWS"
+     },
+     {
+      "x": 28,
+      "y": 82,
+      "label": "PIT"
+     },
+     {
+      "x": -32,
+      "y": 81,
+      "label": "HOU"
+     },
+     {
+      "x": -46,
+      "y": 80,
+      "label": "TEX"
+     },
+     {
+      "x": 3,
+      "y": 80,
+      "label": "MIA"
+     },
+     {
+      "x": -21,
+      "y": 79,
+      "label": "BAL"
+     },
+     {
+      "x": -46,
+      "y": 79,
+      "label": "TOR"
+     },
+     {
+      "x": -58,
+      "y": 77,
+      "label": "MIN"
+     },
+     {
+      "x": 6,
+      "y": 77,
+      "label": "WSH"
+     },
+     {
+      "x": -29,
+      "y": 77,
+      "label": "STL"
+     },
+     {
+      "x": 71,
+      "y": 76,
+      "label": "DET"
+     },
+     {
+      "x": -58,
+      "y": 76,
+      "label": "SEA"
+     },
+     {
+      "x": -160,
+      "y": 75,
+      "label": "CIN"
+     },
+     {
+      "x": -32,
+      "y": 74,
+      "label": "NYM"
+     },
+     {
+      "x": -120,
+      "y": 69,
+      "label": "KC"
+     },
+     {
+      "x": -91,
+      "y": 65,
+      "label": "SF"
+     },
+     {
+      "x": -238,
+      "y": 64,
+      "label": "ATH"
+     },
+     {
+      "x": -97,
+      "y": 62,
+      "label": "LAA"
+     },
+     {
+      "x": -192,
+      "y": 58,
+      "label": "COL"
+     }
+    ],
+    "trend": true,
+    "note": "Fitted line: wins = 81.0 + 0.092 x run differential."
+   }
+  },
+  {
+   "type": "p",
+   "text": "The misses are the story. The Tigers scored 71 more runs than they allowed and won 76 games. The line says a team like that wins about 87.5. That is a gap of 11.5 wins."
+  },
+  {
+   "type": "chart",
+   "chart": {
+    "kind": "bars",
+    "title": "Wins above or below the run-differential line",
+    "subtitle": "Actual wins minus wins the fitted line predicts. The three largest gaps in each direction.",
+    "decimals": 1,
+    "items": [
+     {
+      "label": "Rays",
+      "detail": "98 wins · run differential +86",
+      "value": 9.1,
+      "highlight": true
+     },
+     {
+      "label": "Reds",
+      "detail": "75 wins · run differential -160",
+      "value": 8.8,
+      "highlight": true
+     },
+     {
+      "label": "Padres",
+      "detail": "91 wins · run differential +41",
+      "value": 6.3,
+      "highlight": true
+     },
+     {
+      "label": "Giants",
+      "detail": "65 wins · run differential -91",
+      "value": -7.6,
+      "highlight": false
+     },
+     {
+      "label": "Angels",
+      "detail": "62 wins · run differential -97",
+      "value": -10,
+      "highlight": false
+     },
+     {
+      "label": "Tigers",
+      "detail": "76 wins · run differential +71",
+      "value": -11.5,
+      "highlight": false
+     }
+    ],
+    "note": "Positive means a team won more than its runs suggested."
+   }
+  },
+  {
+   "type": "p",
+   "text": "The Reds are the mirror image. They were outscored by 160 runs yet won 75 games, about nine more than the line expects. The Rays won 98 on a +86 differential, also about nine ahead."
+  },
+  {
+   "type": "h",
+   "text": "What this does and does not say"
+  },
+  {
+   "type": "p",
+   "text": "A typical team landed about five wins from the line. Some of that is luck in close games. Some may be real, such as bullpen use or timing of hits, and this analysis cannot separate the two. It uses only final totals, not game by game results."
+  },
+  {
+   "type": "p",
+   "text": "One season of 30 teams is a small sample. A gap like the Tigers' is a reason to check how they won their close games, not proof that something repeatable went wrong."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Samalytics standings data (data/output/standings.json)",
+   "url": "https://samalytics-mlb.vercel.app/standings"
+  }
+ ]
+}
